@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
 import { useAuth } from './context/AuthContext';
@@ -108,6 +109,7 @@ const ADMIN_ONLY_PAGES: NavPage[] = [
 ];
 
 export const App: React.FC = () => {
+  const { t } = useTranslation();
   const { user, loading, isAdmin, logout } = useAuth();
   const { vehicles, alerts, activeAlertCount, toasts, dismissToast, refreshAll } = useTracking();
 
@@ -188,7 +190,7 @@ export const App: React.FC = () => {
       <div className="min-h-screen bg-[#060f1e] text-white flex flex-col items-center justify-center gap-3">
         <div className="h-10 w-10 rounded-full border-4 border-sky-500 border-t-transparent animate-spin" />
         <div className="text-xs font-mono tracking-widest uppercase text-sky-300">
-          Initializing CHECKPOINT 360...
+          {t('common.initializing')}
         </div>
       </div>
     );
@@ -264,7 +266,7 @@ export const App: React.FC = () => {
 
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative">
         <TopBar
-          pageTitle={PAGE_TITLES[activePage]}
+          pageTitle={t(`pages.${activePage}`, { defaultValue: PAGE_TITLES[activePage] })}
           onOpenAlerts={() => setAlertDrawerOpen((o) => !o)}
           onOpenNotificationsPage={() => safeNavigate('notifications')}
           onOpenEntity={openNotificationEntity}
@@ -273,7 +275,7 @@ export const App: React.FC = () => {
         {showPushPrompt && (
           <div className="bg-blue-900 text-white px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 z-20 border-b border-blue-700">
             <span>
-              <strong>Why enable notifications?</strong> Receive critical vehicle, SOS, temporary seizure &amp; document mismatch alerts even when CHECKPOINT 360 is closed or running in the background.
+              <strong>{t('topbar.pushPromptStrong')}</strong> {t('topbar.pushPromptBody')}
             </span>
             <div className="flex gap-2">
               <button
@@ -287,14 +289,14 @@ export const App: React.FC = () => {
                 }}
                 className="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-extrabold"
               >
-                Enable Notifications
+                {t('topbar.enableNotifications')}
               </button>
               <button
                 type="button"
                 onClick={() => setShowPushPrompt(false)}
                 className="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-semibold"
               >
-                Later
+                {t('topbar.later')}
               </button>
             </div>
           </div>
@@ -465,24 +467,24 @@ export const App: React.FC = () => {
         {/* Live Toast Notifications */}
         <div className="fixed bottom-4 right-4 z-[2000] flex flex-col gap-2 max-w-sm pointer-events-none">
           <AnimatePresence>
-            {toasts.map((t) => {
+            {toasts.map((toast) => {
               const cls =
-                t.severity === 'CRITICAL'
+                toast.severity === 'CRITICAL'
                   ? 'bg-red-700 border-red-400 text-white'
-                  : t.severity === 'WARNING'
+                  : toast.severity === 'WARNING'
                   ? 'bg-amber-600 border-amber-300 text-white'
-                  : t.severity === 'RESOLVED'
+                  : toast.severity === 'RESOLVED'
                   ? 'bg-emerald-700 border-emerald-300 text-white'
                   : 'bg-navy-900 border-sky-400/50 text-white';
               const Icon =
-                t.severity === 'CRITICAL' || t.severity === 'WARNING'
+                toast.severity === 'CRITICAL' || toast.severity === 'WARNING'
                   ? AlertTriangle
-                  : t.severity === 'RESOLVED'
+                  : toast.severity === 'RESOLVED'
                   ? CheckCircle2
                   : Info;
               return (
                 <motion.div
-                  key={t.id}
+                  key={toast.id}
                   initial={{ opacity: 0, y: 16, scale: 0.96 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 12, scale: 0.96 }}
@@ -490,21 +492,21 @@ export const App: React.FC = () => {
                 >
                   <Icon className="w-4 h-4 flex-shrink-0 mt-0.5" />
                   <div className="flex-1 min-w-0">
-                    <div className="font-extrabold truncate">{t.title}</div>
-                    <div className="opacity-90 text-[11px] line-clamp-2 mt-0.5">{t.message}</div>
-                    {t.vehicleId && (
+                    <div className="font-extrabold truncate">{toast.title}</div>
+                    <div className="opacity-90 text-[11px] line-clamp-2 mt-0.5">{toast.message}</div>
+                    {toast.vehicleId && (
                       <button
                         onClick={() => {
-                          inspectVehicleOnMap(t.vehicleId!);
-                          dismissToast(t.id);
+                          inspectVehicleOnMap(toast.vehicleId!);
+                          dismissToast(toast.id);
                         }}
                         className="mt-1 underline font-bold text-[10px]"
                       >
-                        Review on GIS Map →
+                        {t('common.reviewOnGisMap')}
                       </button>
                     )}
                   </div>
-                  <button onClick={() => dismissToast(t.id)} className="opacity-75 hover:opacity-100">
+                  <button onClick={() => dismissToast(toast.id)} className="opacity-75 hover:opacity-100">
                     <X className="w-3.5 h-3.5" />
                   </button>
                 </motion.div>

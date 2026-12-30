@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CheckCircle2, Plus, Settings, Trash2 } from 'lucide-react';
 import { api } from '../api/client';
+import { tDocType } from '../i18n/helpers';
 
 const ALL_DOCS = ['RC', 'DRIVING_LICENCE', 'FITNESS', 'INSURANCE', 'NUMBER_PLATE', 'PERMIT'];
 
 export const AdminConfigPage: React.FC = () => {
+  const { t } = useTranslation();
   const [reqDocs, setReqDocs] = useState<string[]>(['RC', 'DRIVING_LICENCE', 'INSURANCE', 'NUMBER_PLATE']);
   const [allowOverride, setAllowOverride] = useState(true);
   const [categories, setCategories] = useState<string[]>([]);
@@ -61,8 +64,8 @@ export const AdminConfigPage: React.FC = () => {
       <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center gap-2.5">
         <Settings className="w-5 h-5 text-blue-700" />
         <div>
-          <h2 className="text-base font-extrabold text-navy-900">Administrator Configuration &amp; Permissions</h2>
-          <p className="text-xs text-slate-500">Configure document verification rules, goods inspection categories, and advisory thresholds.</p>
+          <h2 className="text-base font-extrabold text-navy-900">{t('admin.configTitle')}</h2>
+          <p className="text-xs text-slate-500">{t('admin.configSub')}</p>
         </div>
       </div>
 
@@ -70,24 +73,24 @@ export const AdminConfigPage: React.FC = () => {
       {error && <div className="rounded-xl bg-red-50 border border-red-300 px-4 py-2 font-bold text-red-800">{error}</div>}
 
       <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-        <h3 className="font-extrabold uppercase text-navy-900">1. Required Documents for Registration</h3>
+        <h3 className="font-extrabold uppercase text-navy-900">{t('admin.reqDocsTitle')}</h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {ALL_DOCS.map((d) => (
             <label key={d} className="flex items-center gap-2 rounded-lg border border-slate-200 p-2.5 cursor-pointer font-semibold">
               <input type="checkbox" checked={reqDocs.includes(d)} onChange={() => toggleDoc(d)} />
-              {d.replace('_', ' ')}
+              {tDocType(t, d)}
             </label>
           ))}
         </div>
         <label className="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
           <input type="checkbox" checked={allowOverride} onChange={(e) => setAllowOverride(e.target.checked)} />
-          Allow authorized manual override with documented reason &amp; audit trail
+          {t('admin.allowOverride')}
         </label>
-        <button onClick={saveDocs} className="px-4 py-2 rounded-xl bg-navy-900 text-white font-bold">Save Verification Rules</button>
+        <button onClick={saveDocs} className="px-4 py-2 rounded-xl bg-navy-900 text-white font-bold">{t('admin.saveRules')}</button>
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-        <h3 className="font-extrabold uppercase text-navy-900">2. Goods Inspection Categories</h3>
+        <h3 className="font-extrabold uppercase text-navy-900">{t('admin.goodsCatsTitle')}</h3>
         <div className="flex flex-wrap gap-2">
           {categories.map((c) => (
             <span key={c} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-300 font-semibold">
@@ -97,23 +100,23 @@ export const AdminConfigPage: React.FC = () => {
           ))}
         </div>
         <div className="flex gap-2">
-          <input value={newCat} onChange={(e) => setNewCat(e.target.value)} placeholder="Add new category..." className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5" />
-          <button type="button" onClick={() => { if (newCat.trim() && !categories.includes(newCat.trim())) { setCategories((p) => [...p, newCat.trim()]); setNewCat(''); } }} className="px-3 py-1.5 rounded-lg bg-slate-200 font-bold flex items-center gap-1"><Plus className="w-3.5 h-3.5" /> Add</button>
-          <button onClick={saveCategories} className="px-4 py-1.5 rounded-lg bg-teal-700 text-white font-bold">Save Categories</button>
+          <input value={newCat} onChange={(e) => setNewCat(e.target.value)} placeholder={t('admin.newCatPlaceholder')} className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5" />
+          <button type="button" onClick={() => { if (newCat.trim() && !categories.includes(newCat.trim())) { setCategories((p) => [...p, newCat.trim()]); setNewCat(''); } }} className="px-3 py-1.5 rounded-lg bg-slate-200 font-bold flex items-center gap-1"><Plus className="w-3.5 h-3.5" /> {t('common.add')}</button>
+          <button onClick={saveCategories} className="px-4 py-1.5 rounded-lg bg-teal-700 text-white font-bold">{t('admin.saveCategories')}</button>
         </div>
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-        <h3 className="font-extrabold uppercase text-navy-900">3. Advisory Risk Threshold (Decision-Support Only)</h3>
-        <div className="flex items-center gap-3">
+        <h3 className="font-extrabold uppercase text-navy-900">{t('admin.thresholdTitle')}</h3>
+        <div className="flex flex-wrap items-center gap-3">
           <input type="number" min="0" value={thresholdInr} onChange={(e) => setThresholdInr(e.target.value)} className="w-40 rounded-lg border border-slate-300 px-3 py-2 font-mono font-bold" />
-          <span className="text-slate-600">INR (flags advisory HIGH-VALUE indicator — never auto-seizes)</span>
-          <button onClick={saveThresholds} className="px-4 py-2 rounded-lg bg-navy-900 text-white font-bold">Save Threshold</button>
+          <span className="text-slate-600">{t('admin.thresholdHint')}</span>
+          <button onClick={saveThresholds} className="px-4 py-2 rounded-lg bg-navy-900 text-white font-bold">{t('admin.saveThreshold')}</button>
         </div>
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-        <h3 className="font-extrabold uppercase text-navy-900">4. Active Role Permissions Matrix (Backend Enforced)</h3>
+        <h3 className="font-extrabold uppercase text-navy-900">{t('admin.permsTitle')}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {Object.entries(permissions).map(([role, perms]) => (
             <div key={role} className="rounded-xl bg-slate-50 border border-slate-200 p-3">

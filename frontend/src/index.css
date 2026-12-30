@@ -10,13 +10,36 @@
   #root {
     height: 100%;
     width: 100%;
-    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', 'Noto Sans Kannada', 'Noto Sans Devanagari', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  html[lang='kn'],
+  html[lang='kn'] body,
+  html[lang='kn'] #root {
+    font-family: 'Noto Sans Kannada', 'Inter', 'Segoe UI', system-ui, sans-serif;
+  }
+
+  html[lang='hi'],
+  html[lang='hi'] body,
+  html[lang='hi'] #root {
+    font-family: 'Noto Sans Devanagari', 'Inter', 'Segoe UI', system-ui, sans-serif;
+  }
+
+  html[lang='kn'] button,
+  html[lang='kn'] input,
+  html[lang='kn'] select,
+  html[lang='kn'] textarea,
+  html[lang='hi'] button,
+  html[lang='hi'] input,
+  html[lang='hi'] select,
+  html[lang='hi'] textarea {
+    line-height: 1.45;
   }
 }
 
 /* Custom Leaflet container & controls polish */
 .leaflet-container {
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: 'Inter', 'Noto Sans Kannada', 'Noto Sans Devanagari', system-ui, sans-serif;
   background: #e8eef5;
 }
 

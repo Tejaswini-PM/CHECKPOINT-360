@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ClipboardCheck, FolderOpen, History, Search } from 'lucide-react';
 import { api, formatDateTimeIST } from '../api/client';
 import { useTracking } from '../context/TrackingContext';
+import { tCategory, tDocStatus, tMediaType, tRiskStatus } from '../i18n/helpers';
 import { GisMap } from '../components/GisMap';
 import type {
   EvidenceRecord,
@@ -17,6 +19,7 @@ interface TrackingHistoryPageProps {
 }
 
 export const TrackingHistoryPage: React.FC<TrackingHistoryPageProps> = ({ initialVehicleId }) => {
+  const { t } = useTranslation();
   const { vehicles, previousVehiclesRef, lastUpdateEpoch, routes, checkPosts, simulation } =
     useTracking();
 
@@ -115,10 +118,10 @@ export const TrackingHistoryPage: React.FC<TrackingHistoryPageProps> = ({ initia
             <History className="w-5 h-5 text-blue-700" />
             <div>
               <h2 className="text-base font-extrabold text-navy-900">
-                Vehicle &amp; Inspection Tracking History
+                {t('inspection.historyTitle')}
               </h2>
               <p className="text-xs text-slate-500">
-                Unified chronological history linked by Vehicle ID, Inspection ID, Check Post, and Evidence ID.
+                {t('inspection.historySub')}
               </p>
             </div>
           </div>
@@ -129,14 +132,14 @@ export const TrackingHistoryPage: React.FC<TrackingHistoryPageProps> = ({ initia
               value={inspectionSearch}
               onChange={(e) => setInspectionSearch(e.target.value.toUpperCase())}
               onKeyDown={(e) => e.key === 'Enter' && handleInspectionLookup()}
-              placeholder="Lookup INS-2026-00021"
+              placeholder={t('inspection.lookupPlaceholder')}
               className="px-3 py-1.5 rounded-lg border border-blue-300 bg-blue-50/40 font-mono text-xs w-48"
             />
             <button
               onClick={handleInspectionLookup}
               className="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold flex items-center gap-1"
             >
-              <ClipboardCheck className="w-3.5 h-3.5" /> Find Inspection
+              <ClipboardCheck className="w-3.5 h-3.5" /> {t('inspection.findInspection')}
             </button>
           </div>
         </div>
@@ -149,10 +152,10 @@ export const TrackingHistoryPage: React.FC<TrackingHistoryPageProps> = ({ initia
             onChange={(e) => setSelectedVehicleId(e.target.value)}
             className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold"
           >
-            <option value="ALL">All Vehicles</option>
+            <option value="ALL">{t('inspection.allVehicles')}</option>
             {vehicles.map((v) => (
               <option key={v.id} value={v.id}>
-                {v.id} • {v.registration_number} ({v.category})
+                {v.id} • {v.registration_number} ({tCategory(t, v.category)})
               </option>
             ))}
           </select>
@@ -163,7 +166,7 @@ export const TrackingHistoryPage: React.FC<TrackingHistoryPageProps> = ({ initia
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && loadHistory()}
-              placeholder="Registration no..."
+              placeholder={t('inspection.regPlaceholder')}
               className="pl-8 pr-2.5 py-1.5 rounded-lg border border-slate-300 text-xs w-40"
             />
           </div>
@@ -173,12 +176,12 @@ export const TrackingHistoryPage: React.FC<TrackingHistoryPageProps> = ({ initia
             onChange={(e) => setCategory(e.target.value)}
             className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold"
           >
-            <option value="ALL">All Types</option>
-            <option value="Car">Car</option>
-            <option value="Bike">Bike</option>
-            <option value="Truck">Truck</option>
-            <option value="Bus">Bus</option>
-            <option value="Other">Other</option>
+            <option value="ALL">{t('common.allTypes')}</option>
+            <option value="Car">{tCategory(t, 'Car')}</option>
+            <option value="Bike">{tCategory(t, 'Bike')}</option>
+            <option value="Truck">{tCategory(t, 'Truck')}</option>
+            <option value="Bus">{tCategory(t, 'Bus')}</option>
+            <option value="Other">{tCategory(t, 'Other')}</option>
           </select>
 
           <select
@@ -186,17 +189,17 @@ export const TrackingHistoryPage: React.FC<TrackingHistoryPageProps> = ({ initia
             onChange={(e) => setRiskStatus(e.target.value)}
             className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold"
           >
-            <option value="ALL">All Statuses</option>
-            <option value="NORMAL">Normal</option>
-            <option value="SUSPICIOUS">Suspicious</option>
-            <option value="UNDER_REVIEW">Under Review</option>
+            <option value="ALL">{t('common.allStatuses')}</option>
+            <option value="NORMAL">{tRiskStatus(t, 'NORMAL')}</option>
+            <option value="SUSPICIOUS">{tRiskStatus(t, 'SUSPICIOUS')}</option>
+            <option value="UNDER_REVIEW">{tRiskStatus(t, 'UNDER_REVIEW')}</option>
           </select>
 
           <button
             onClick={loadHistory}
             className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold"
           >
-            Apply
+            {t('common.apply')}
           </button>
         </div>
       </div>
@@ -206,18 +209,18 @@ export const TrackingHistoryPage: React.FC<TrackingHistoryPageProps> = ({ initia
         <div className="rounded-2xl border border-teal-300 bg-teal-50/60 p-4 space-y-3 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="font-extrabold text-teal-900 text-sm">
-              Inspection Record: <span className="font-mono">{inspectionDetail.inspection.id}</span> ({inspectionDetail.inspection.vehicle_id} • {inspectionDetail.inspection.registration_number})
+              {t('inspection.inspectionRecord')} <span className="font-mono">{inspectionDetail.inspection.id}</span> ({inspectionDetail.inspection.vehicle_id} • {inspectionDetail.inspection.registration_number})
             </div>
             <span className="px-2 py-0.5 rounded-full bg-white border border-teal-300 font-bold text-teal-800">
-              {inspectionDetail.inspection.risk_status}
+              {tRiskStatus(t, inspectionDetail.inspection.risk_status)}
             </span>
           </div>
           <div className="text-slate-700">
-            Officer: <strong>{inspectionDetail.inspection.officer_name}</strong> • Check Post: <strong>{inspectionDetail.inspection.check_post_id}</strong> • Docs: <strong>{inspectionDetail.inspection.document_status}</strong> • Remarks: {inspectionDetail.inspection.remarks}
+            {t('common.officer')}: <strong>{inspectionDetail.inspection.officer_name}</strong> • {t('common.checkPost')}: <strong>{inspectionDetail.inspection.check_post_id}</strong> • {t('inspection.documentsStatus')}: <strong>{tDocStatus(t, inspectionDetail.inspection.document_status)}</strong> • {t('common.remarks')}: {inspectionDetail.inspection.remarks}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="bg-white rounded-xl border border-teal-200 p-3 space-y-1.5">
-              <div className="font-bold text-navy-900">Inspection Timeline</div>
+              <div className="font-bold text-navy-900">{t('inspection.inspectionTimeline')}</div>
               {inspectionDetail.history.map((h) => (
                 <div key={h.id} className="border-l-2 border-teal-500 pl-2.5 py-0.5">
                   <div className="font-bold">{h.title}</div>
@@ -228,10 +231,10 @@ export const TrackingHistoryPage: React.FC<TrackingHistoryPageProps> = ({ initia
             </div>
             <div className="bg-white rounded-xl border border-teal-200 p-3 space-y-1.5">
               <div className="font-bold text-navy-900 flex items-center gap-1.5">
-                <FolderOpen className="w-3.5 h-3.5 text-teal-700" /> Linked Evidence ({inspectionDetail.evidence.length})
+                <FolderOpen className="w-3.5 h-3.5 text-teal-700" /> {t('inspection.linkedEvidence', { count: inspectionDetail.evidence.length })}
               </div>
               {inspectionDetail.evidence.length === 0 ? (
-                <div className="text-slate-400">No evidence linked to this inspection.</div>
+                <div className="text-slate-400">{t('inspection.noLinkedEvidence')}</div>
               ) : (
                 inspectionDetail.evidence.map((ev) => (
                   <a
@@ -254,10 +257,10 @@ export const TrackingHistoryPage: React.FC<TrackingHistoryPageProps> = ({ initia
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
         <div className="xl:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-3">
           <div className="text-xs font-extrabold text-navy-900 mb-2 px-1">
-            Historical Route Replay{' '}
+            {t('inspection.routeReplay')}{' '}
             {selectedVehicleId !== 'ALL' && (
               <span className="text-blue-700">
-                — {selectedVehicleId} ({trailCoords.length} GPS points)
+                — {selectedVehicleId} ({t('inspection.gpsPoints', { count: trailCoords.length })})
               </span>
             )}
           </div>
@@ -286,7 +289,7 @@ export const TrackingHistoryPage: React.FC<TrackingHistoryPageProps> = ({ initia
 
         <div className="xl:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col max-h-[430px]">
           <div className="px-4 py-2.5 bg-navy-900 text-white text-xs font-extrabold uppercase tracking-wider">
-            Chronological History ({vehicleHistory.length + events.length})
+            {t('inspection.chronologicalHistory', { count: vehicleHistory.length + events.length })}
           </div>
           <div className="p-3 overflow-y-auto space-y-2 text-xs">
             {vehicleHistory.map((h) => (
@@ -314,7 +317,7 @@ export const TrackingHistoryPage: React.FC<TrackingHistoryPageProps> = ({ initia
               </div>
             ))}
             {vehicleHistory.length === 0 && events.length === 0 && (
-              <div className="text-slate-400 text-center p-4">No events found for this filter.</div>
+              <div className="text-slate-400 text-center p-4">{t('inspection.noEventsFilter')}</div>
             )}
           </div>
         </div>
@@ -325,7 +328,7 @@ export const TrackingHistoryPage: React.FC<TrackingHistoryPageProps> = ({ initia
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2">
             <h3 className="font-extrabold text-navy-900 uppercase tracking-wider">
-              Linked Inspections ({inspections.length})
+              {t('inspection.linkedInspections', { count: inspections.length })}
             </h3>
             {inspections.slice(0, 6).map((ins) => (
               <button
@@ -338,7 +341,7 @@ export const TrackingHistoryPage: React.FC<TrackingHistoryPageProps> = ({ initia
               >
                 <div className="flex justify-between font-bold">
                   <span className="font-mono text-blue-700">{ins.id}</span>
-                  <span>{ins.risk_status}</span>
+                  <span>{tRiskStatus(t, ins.risk_status)}</span>
                 </div>
                 <div className="text-[11px] text-slate-600">
                   {ins.vehicle_id} • {ins.check_post_id} • {ins.officer_name}
@@ -348,7 +351,7 @@ export const TrackingHistoryPage: React.FC<TrackingHistoryPageProps> = ({ initia
           </div>
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2">
             <h3 className="font-extrabold text-navy-900 uppercase tracking-wider">
-              Linked Evidence ({evidenceItems.length})
+              {t('inspection.linkedEvidence', { count: evidenceItems.length })}
             </h3>
             {evidenceItems.slice(0, 6).map((ev) => (
               <a
@@ -360,7 +363,7 @@ export const TrackingHistoryPage: React.FC<TrackingHistoryPageProps> = ({ initia
               >
                 <div className="flex justify-between font-bold">
                   <span className="font-mono text-teal-800">{ev.id}</span>
-                  <span className="uppercase text-[10px]">{ev.media_type}</span>
+                  <span className="uppercase text-[10px]">{tMediaType(t, ev.media_type)}</span>
                 </div>
                 <div className="text-[11px] text-slate-600">
                   {ev.category}: {ev.file_name}
@@ -374,20 +377,22 @@ export const TrackingHistoryPage: React.FC<TrackingHistoryPageProps> = ({ initia
       {/* GPS Breadcrumbs Table */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="px-4 py-2.5 border-b border-slate-200 text-xs font-extrabold text-navy-900">
-          GPS Breadcrumb Log ({loading ? 'Loading...' : `${records.length} rows`})
+          {t('inspection.gpsBreadcrumbLog', {
+            info: loading ? t('common.loading') : t('inspection.rowsCount', { count: records.length }),
+          })}
         </div>
         <div className="overflow-x-auto max-h-[300px]">
           <table className="w-full text-xs text-left">
             <thead className="bg-slate-50 border-b border-slate-200 sticky top-0 text-[10px] uppercase text-slate-500">
               <tr>
-                <th className="px-4 py-2 font-bold">Vehicle</th>
-                <th className="px-4 py-2 font-bold">Registration</th>
-                <th className="px-4 py-2 font-bold">Category</th>
-                <th className="px-4 py-2 font-bold">Coordinates</th>
-                <th className="px-4 py-2 font-bold">Speed</th>
-                <th className="px-4 py-2 font-bold">Nearest CP</th>
-                <th className="px-4 py-2 font-bold">Risk Status</th>
-                <th className="px-4 py-2 font-bold">Timestamp</th>
+                <th className="px-4 py-2 font-bold">{t('vehicles.colVehicle')}</th>
+                <th className="px-4 py-2 font-bold">{t('vehicles.colReg')}</th>
+                <th className="px-4 py-2 font-bold">{t('vehicles.colCategory')}</th>
+                <th className="px-4 py-2 font-bold">{t('common.coordinates')}</th>
+                <th className="px-4 py-2 font-bold">{t('common.speed')}</th>
+                <th className="px-4 py-2 font-bold">{t('vehicles.colNearestCp')}</th>
+                <th className="px-4 py-2 font-bold">{t('vehicles.colRiskStatus')}</th>
+                <th className="px-4 py-2 font-bold">{t('common.timestamp')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -395,11 +400,11 @@ export const TrackingHistoryPage: React.FC<TrackingHistoryPageProps> = ({ initia
                 <tr key={r.id} className="hover:bg-slate-50">
                   <td className="px-4 py-2 font-bold text-navy-900">{r.vehicle_id}</td>
                   <td className="px-4 py-2 font-mono">{r.registration_number || '—'}</td>
-                  <td className="px-4 py-2">{r.category || '—'}</td>
+                  <td className="px-4 py-2">{r.category ? tCategory(t, r.category) : '—'}</td>
                   <td className="px-4 py-2 font-mono text-[11px]">
                     {r.latitude.toFixed(5)}, {r.longitude.toFixed(5)}
                   </td>
-                  <td className="px-4 py-2 font-mono">{r.speed_kmh.toFixed(1)} km/h</td>
+                  <td className="px-4 py-2 font-mono">{r.speed_kmh.toFixed(1)} {t('common.kmh')}</td>
                   <td className="px-4 py-2 font-semibold text-teal-800">{r.check_post_id || '—'}</td>
                   <td className="px-4 py-2">
                     <span
@@ -411,7 +416,7 @@ export const TrackingHistoryPage: React.FC<TrackingHistoryPageProps> = ({ initia
                           : 'bg-emerald-100 text-emerald-800'
                       }`}
                     >
-                      {r.risk_status}
+                      {tRiskStatus(t, r.risk_status)}
                     </span>
                   </td>
                   <td className="px-4 py-2 font-mono text-[11px] text-slate-500">

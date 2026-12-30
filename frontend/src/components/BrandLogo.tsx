@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface BrandLogoProps {
   size?: number;
@@ -16,11 +17,14 @@ interface BrandLogoProps {
 export const BrandLogo: React.FC<BrandLogoProps> = ({
   size = 40,
   showText = true,
-  subtitle = 'Digital Election Check Post & Vehicle Inspection Management System',
-  authorityTag = 'Government of Karnataka • Shivamogga District Police',
+  subtitle,
+  authorityTag,
   variant = 'dark',
 }) => {
+  const { t } = useTranslation();
   const [imgFailed, setImgFailed] = useState(false);
+  const resolvedSubtitle = subtitle ?? t('brand.tagline');
+  const resolvedAuthority = authorityTag ?? t('brand.authorityFull');
 
   return (
     <div className="flex items-center gap-2.5 select-none min-w-0">
@@ -31,7 +35,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         {!imgFailed ? (
           <img
             src="/logo.png"
-            alt="Government of Karnataka Emblem"
+            alt={t('brand.emblemAlt')}
             onError={() => setImgFailed(true)}
             style={{ height: size - 4, width: size - 4 }}
             className="object-contain"
@@ -65,17 +69,17 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
             className={`text-[9.5px] font-semibold tracking-wide truncate ${
               variant === 'light' ? 'text-slate-600' : 'text-blue-200/85'
             }`}
-            title={subtitle}
+            title={resolvedSubtitle}
           >
-            {subtitle}
+            {resolvedSubtitle}
           </div>
-          {authorityTag && (
+          {resolvedAuthority && (
             <div
               className={`text-[8.5px] font-medium truncate ${
                 variant === 'light' ? 'text-slate-500' : 'text-blue-300/70'
               }`}
             >
-              {authorityTag}
+              {resolvedAuthority}
             </div>
           )}
         </div>

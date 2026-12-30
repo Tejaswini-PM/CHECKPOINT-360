@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Crosshair, ShieldPlus, X } from 'lucide-react';
 import { api } from '../api/client';
 
@@ -19,6 +20,7 @@ export const AddCheckPostModal: React.FC<AddCheckPostModalProps> = ({
   onClose,
   onCreated,
 }) => {
+  const { t } = useTranslation();
   const nextNum = String(existingCount + 1).padStart(2, '0');
   const [id, setId] = useState(`CP-${nextNum}`);
   const [name, setName] = useState('Umblebailu South Check Post');
@@ -75,7 +77,7 @@ export const AddCheckPostModal: React.FC<AddCheckPostModalProps> = ({
       <div className="px-4 py-3 bg-navy-900 text-white flex items-center justify-between">
         <div className="flex items-center gap-2 font-extrabold text-sm">
           <ShieldPlus className="w-4 h-4 text-sky-400" />
-          Add New Check Post
+          {t('checkposts.addModalTitle')}
         </div>
         <button
           onClick={() => {
@@ -97,7 +99,7 @@ export const AddCheckPostModal: React.FC<AddCheckPostModalProps> = ({
 
         <div className="grid grid-cols-3 gap-2">
           <div>
-            <label className="font-semibold text-slate-600 block mb-1">Check-Post ID</label>
+            <label className="font-semibold text-slate-600 block mb-1">{t('checkposts.cpId')}</label>
             <input
               required
               value={id}
@@ -106,7 +108,7 @@ export const AddCheckPostModal: React.FC<AddCheckPostModalProps> = ({
             />
           </div>
           <div className="col-span-2">
-            <label className="font-semibold text-slate-600 block mb-1">Check-Post Name</label>
+            <label className="font-semibold text-slate-600 block mb-1">{t('checkposts.cpName')}</label>
             <input
               required
               value={name}
@@ -117,7 +119,7 @@ export const AddCheckPostModal: React.FC<AddCheckPostModalProps> = ({
         </div>
 
         <div>
-          <label className="font-semibold text-slate-600 block mb-1">Location Description</label>
+          <label className="font-semibold text-slate-600 block mb-1">{t('checkposts.locationDesc')}</label>
           <input
             required
             value={locationDesc}
@@ -128,7 +130,7 @@ export const AddCheckPostModal: React.FC<AddCheckPostModalProps> = ({
 
         <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-2.5 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="font-bold text-blue-900">Geographical Coordinates</span>
+            <span className="font-bold text-blue-900">{t('checkposts.geoCoords')}</span>
             <button
               type="button"
               onClick={() => onTogglePickMode(!pickMode)}
@@ -139,7 +141,7 @@ export const AddCheckPostModal: React.FC<AddCheckPostModalProps> = ({
               }`}
             >
               <Crosshair className="w-3 h-3" />
-              {pickMode ? 'Click Map Now...' : 'Pick on GIS Map'}
+              {pickMode ? t('checkposts.clickMapNow') : t('checkposts.pickOnGisMap')}
             </button>
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -149,7 +151,7 @@ export const AddCheckPostModal: React.FC<AddCheckPostModalProps> = ({
               step="any"
               value={lat}
               onChange={(e) => setLat(e.target.value)}
-              placeholder="Latitude"
+              placeholder={t('common.latitude')}
               className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono"
             />
             <input
@@ -158,7 +160,7 @@ export const AddCheckPostModal: React.FC<AddCheckPostModalProps> = ({
               step="any"
               value={lon}
               onChange={(e) => setLon(e.target.value)}
-              placeholder="Longitude"
+              placeholder={t('common.longitude')}
               className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono"
             />
           </div>
@@ -166,7 +168,7 @@ export const AddCheckPostModal: React.FC<AddCheckPostModalProps> = ({
 
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="font-semibold text-slate-600 block mb-1">Assigned Officer</label>
+            <label className="font-semibold text-slate-600 block mb-1">{t('checkposts.assignedOfficer')}</label>
             <input
               required
               value={officerName}
@@ -175,7 +177,7 @@ export const AddCheckPostModal: React.FC<AddCheckPostModalProps> = ({
             />
           </div>
           <div>
-            <label className="font-semibold text-slate-600 block mb-1">Designation</label>
+            <label className="font-semibold text-slate-600 block mb-1">{t('common.designation')}</label>
             <input
               required
               value={officerDesig}
@@ -186,7 +188,7 @@ export const AddCheckPostModal: React.FC<AddCheckPostModalProps> = ({
         </div>
 
         <div>
-          <label className="font-semibold text-slate-600 block mb-1">Police Station</label>
+          <label className="font-semibold text-slate-600 block mb-1">{t('common.policeStation')}</label>
           <input
             required
             value={policeStation}
@@ -197,19 +199,19 @@ export const AddCheckPostModal: React.FC<AddCheckPostModalProps> = ({
 
         <div className="grid grid-cols-3 gap-2">
           <div className="col-span-1">
-            <label className="font-semibold text-slate-600 block mb-1">Status</label>
+            <label className="font-semibold text-slate-600 block mb-1">{t('common.status')}</label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as 'ACTIVE' | 'INCIDENT' | 'INACTIVE')}
               className="w-full rounded-lg border border-slate-300 px-2 py-1.5 bg-white"
             >
-              <option value="ACTIVE">Active</option>
-              <option value="INCIDENT">Incident</option>
-              <option value="INACTIVE">Inactive</option>
+              <option value="ACTIVE">{t('common.active')}</option>
+              <option value="INCIDENT">{t('common.incident')}</option>
+              <option value="INACTIVE">{t('common.inactive')}</option>
             </select>
           </div>
           <div className="col-span-1">
-            <label className="font-semibold text-slate-600 block mb-1">Radius (km)</label>
+            <label className="font-semibold text-slate-600 block mb-1">{t('common.radiusKm')}</label>
             <input
               type="number"
               step="0.5"
@@ -221,7 +223,7 @@ export const AddCheckPostModal: React.FC<AddCheckPostModalProps> = ({
             />
           </div>
           <div className="col-span-1">
-            <label className="font-semibold text-slate-600 block mb-1">Contact</label>
+            <label className="font-semibold text-slate-600 block mb-1">{t('common.contact')}</label>
             <input
               required
               value={contact}
@@ -232,7 +234,7 @@ export const AddCheckPostModal: React.FC<AddCheckPostModalProps> = ({
         </div>
 
         <div>
-          <label className="font-semibold text-slate-600 block mb-1">Corridor Label</label>
+          <label className="font-semibold text-slate-600 block mb-1">{t('checkposts.corridorLabel')}</label>
           <input
             value={corridorLabel}
             onChange={(e) => setCorridorLabel(e.target.value)}
@@ -249,14 +251,14 @@ export const AddCheckPostModal: React.FC<AddCheckPostModalProps> = ({
             }}
             className="px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             type="submit"
             disabled={submitting}
             className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold disabled:opacity-60"
           >
-            {submitting ? 'Saving Check Post...' : 'Save Check Post'}
+            {submitting ? t('checkposts.savingCheckPost') : t('checkposts.saveCheckPost')}
           </button>
         </div>
       </form>

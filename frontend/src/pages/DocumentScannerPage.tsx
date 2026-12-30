@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Camera,
   CheckCircle2,
@@ -9,6 +10,7 @@ import {
 } from 'lucide-react';
 import { api } from '../api/client';
 import { useTracking } from '../context/TrackingContext';
+import { tDocStatus, tDocType } from '../i18n/helpers';
 
 const DOC_META: Record<string, { title: string; fields: string[] }> = {
   NUMBER_PLATE: {
@@ -50,8 +52,10 @@ export const DocumentScannerPage: React.FC<DocumentScannerPageProps> = ({
   activeVehicleId,
   onScanned,
 }) => {
+  const { t } = useTranslation();
   const { vehicles } = useTracking();
   const meta = DOC_META[docType];
+  const localizedDocTitle = tDocType(t, docType);
 
   const [vehicleId, setVehicleId] = useState(activeVehicleId || '');
   const [inspectionId, setInspectionId] = useState(activeInspectionId || '');
@@ -229,9 +233,9 @@ export const DocumentScannerPage: React.FC<DocumentScannerPageProps> = ({
         <div className="flex items-center gap-2.5">
           <ScanLine className="w-5 h-5 text-teal-700" />
           <div>
-            <h2 className="text-base font-extrabold text-navy-900">{meta.title}</h2>
+            <h2 className="text-base font-extrabold text-navy-900">{localizedDocTitle}</h2>
             <p className="text-xs text-slate-500">
-              Local RapidOCR extraction • Clearly labelled <strong>OCR EXTRACTED</strong> / <strong>DOCUMENT VERIFICATION PENDING</strong> (not official govt DB verification).
+              {t('scanner.ocrDisclaimer')}
             </p>
           </div>
         </div>
@@ -241,7 +245,7 @@ export const DocumentScannerPage: React.FC<DocumentScannerPageProps> = ({
             onChange={(e) => setVehicleId(e.target.value)}
             className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold"
           >
-            <option value="">Link Vehicle (Optional)</option>
+            <option value="">{t('incidents.vehicleOptional')}</option>
             {vehicles.map((v) => (
               <option key={v.id} value={v.id}>
                 {v.id} • {v.registration_number}
@@ -251,7 +255,7 @@ export const DocumentScannerPage: React.FC<DocumentScannerPageProps> = ({
           <input
             value={inspectionId}
             onChange={(e) => setInspectionId(e.target.value.toUpperCase())}
-            placeholder="Inspection ID (optional)"
+            placeholder="INS-2026-..."
             className="rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono w-40"
           />
         </div>
@@ -273,7 +277,7 @@ export const DocumentScannerPage: React.FC<DocumentScannerPageProps> = ({
         <div className="xl:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
           <div className="flex flex-wrap gap-2">
             <label className="px-3 py-2 rounded-xl bg-navy-900 hover:bg-blue-700 text-white font-bold flex items-center gap-1.5 cursor-pointer">
-              <Upload className="w-4 h-4" /> Upload Image / PDF
+              <Upload className="w-4 h-4" /> {t('scanner.uploadImagePdf')}
               <input
                 type="file"
                 accept="image/*,.pdf"
@@ -292,7 +296,7 @@ export const DocumentScannerPage: React.FC<DocumentScannerPageProps> = ({
               }`}
             >
               {camOpen ? <X className="w-4 h-4" /> : <Camera className="w-4 h-4" />}
-              {camOpen ? 'Close Camera' : 'Capture Camera'}
+              {camOpen ? t('common.closeCamera') : t('scanner.captureCamera')}
             </button>
             {previewUrl && selectedFile?.type.startsWith('image/') && (
               <button
@@ -300,7 +304,7 @@ export const DocumentScannerPage: React.FC<DocumentScannerPageProps> = ({
                 onClick={() => setRotation((r) => (r + 90) % 360)}
                 className="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 font-bold flex items-center gap-1.5"
               >
-                <RotateCw className="w-4 h-4" /> Rotate 90° ({rotation}°)
+                <RotateCw className="w-4 h-4" /> {t('common.rotate90')} ({rotation}°)
               </button>
             )}
           </div>
@@ -309,7 +313,7 @@ export const DocumentScannerPage: React.FC<DocumentScannerPageProps> = ({
             <div className="space-y-2">
               <video ref={videoRef} className="w-full max-h-64 rounded-xl bg-black" muted playsInline />
               <button onClick={snapFrame} className="px-4 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">
-                Capture Document Photo
+                {t('scanner.captureDocPhoto')}
               </button>
             </div>
           )}
@@ -318,7 +322,7 @@ export const DocumentScannerPage: React.FC<DocumentScannerPageProps> = ({
             {previewUrl ? (
               selectedFile?.type === 'application/pdf' ? (
                 <div className="text-center font-bold text-blue-700">
-                  PDF Ready: {selectedFile.name}
+                  {t('scanner.pdfReady', { name: selectedFile.name })}
                 </div>
               ) : (
                 <img
@@ -330,7 +334,7 @@ export const DocumentScannerPage: React.FC<DocumentScannerPageProps> = ({
               )
             ) : (
               <div className="text-slate-400 text-center">
-                Upload a document photograph or PDF, or capture using your camera.
+                {t('scanner.docDropHint')}
               </div>
             )}
           </div>
@@ -341,17 +345,17 @@ export const DocumentScannerPage: React.FC<DocumentScannerPageProps> = ({
             onClick={handleScan}
             className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold disabled:opacity-50"
           >
-            {scanning ? 'Running Local OCR...' : `Scan & Extract ${meta.title}`}
+            {scanning ? t('scanner.runningOcr') : t('scanner.scanExtractBtn', { doc: localizedDocTitle })}
           </button>
 
           {/* Mark N/A or Unavailable */}
           <div className="pt-3 border-t border-slate-200 space-y-2">
-            <div className="font-bold text-slate-600">Document Not Applicable or Unavailable?</div>
+            <div className="font-bold text-slate-600">{t('scanner.docNaQuestion')}</div>
             <div className="flex gap-2">
               <input
                 value={naReason}
                 onChange={(e) => setNaReason(e.target.value)}
-                placeholder="Reason (e.g., private car, permit N/A)..."
+                placeholder={t('scanner.docNaPlaceholder')}
                 className="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5"
               />
               <button
@@ -359,14 +363,14 @@ export const DocumentScannerPage: React.FC<DocumentScannerPageProps> = ({
                 onClick={() => handleMarkNA('NOT_APPLICABLE')}
                 className="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold"
               >
-                N/A
+                {t('common.na')}
               </button>
               <button
                 type="button"
                 onClick={() => handleMarkNA('UNAVAILABLE')}
                 className="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold"
               >
-                Unavailable
+                {t('common.unavailable')}
               </button>
             </div>
           </div>
@@ -376,7 +380,7 @@ export const DocumentScannerPage: React.FC<DocumentScannerPageProps> = ({
         <div className="xl:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
           <div className="flex items-center justify-between border-b border-slate-200 pb-2">
             <h3 className="font-extrabold text-navy-900 uppercase tracking-wider">
-              Extracted Fields &amp; Verification
+              {t('scanner.extractedFieldsTitle')}
             </h3>
             {docRecord && (
               <span
@@ -386,7 +390,7 @@ export const DocumentScannerPage: React.FC<DocumentScannerPageProps> = ({
                     : 'bg-amber-100 text-amber-800'
                 }`}
               >
-                {docRecord.verification_status.replace(/_/g, ' ')}
+                {tDocStatus(t, docRecord.verification_status)}
               </span>
             )}
           </div>
@@ -395,17 +399,17 @@ export const DocumentScannerPage: React.FC<DocumentScannerPageProps> = ({
             <>
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-lg bg-slate-50 border border-slate-200 p-2">
-                  <div className="text-[9px] text-slate-500 uppercase font-bold">Doc ID</div>
+                  <div className="text-[9px] text-slate-500 uppercase font-bold">{t('scanner.docId')}</div>
                   <div className="font-mono font-extrabold text-navy-900">{docRecord.id}</div>
                 </div>
                 <div className="rounded-lg bg-slate-50 border border-slate-200 p-2">
-                  <div className="text-[9px] text-slate-500 uppercase font-bold">OCR Confidence</div>
+                  <div className="text-[9px] text-slate-500 uppercase font-bold">{t('scanner.ocrConfidence')}</div>
                   <div className="font-mono font-extrabold text-teal-700">{docRecord.confidence}%</div>
                 </div>
                 <div className="rounded-lg bg-slate-50 border border-slate-200 p-2">
-                  <div className="text-[9px] text-slate-500 uppercase font-bold">Origin</div>
+                  <div className="text-[9px] text-slate-500 uppercase font-bold">{t('scanner.origin')}</div>
                   <div className="font-bold text-blue-700">
-                    {docRecord.is_officer_corrected ? 'Officer Reviewed' : 'OCR Extracted'}
+                    {docRecord.is_officer_corrected ? t('scanner.officerReviewed') : t('scanner.ocrExtracted')}
                   </div>
                 </div>
               </div>
@@ -418,7 +422,7 @@ export const DocumentScannerPage: React.FC<DocumentScannerPageProps> = ({
                     <div key={fk}>
                       <label className="flex justify-between font-semibold text-slate-600 mb-0.5">
                         <span className="capitalize">{fk.replace(/_/g, ' ')}</span>
-                        {missing && <span className="text-amber-600 text-[10px] font-bold">Missing</span>}
+                        {missing && <span className="text-amber-600 text-[10px] font-bold">{t('common.missing')}</span>}
                       </label>
                       <input
                         value={val}
@@ -437,13 +441,13 @@ export const DocumentScannerPage: React.FC<DocumentScannerPageProps> = ({
                 onClick={handleSaveCorrection}
                 className="w-full py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold"
               >
-                Save Officer-Verified Fields (Audit Logged)
+                {t('scanner.saveVerifiedFields')}
               </button>
 
               {docRecord.raw_text && (
                 <details className="rounded-lg border border-slate-200 bg-slate-50 p-2">
                   <summary className="font-bold text-slate-600 cursor-pointer">
-                    View Original Unmodified OCR Text
+                    {t('scanner.viewOriginalOcr')}
                   </summary>
                   <pre className="mt-1.5 whitespace-pre-wrap font-mono text-[10px] text-slate-700">
                     {docRecord.raw_text}
@@ -453,7 +457,7 @@ export const DocumentScannerPage: React.FC<DocumentScannerPageProps> = ({
             </>
           ) : (
             <div className="p-10 text-center text-slate-400">
-              Scan a document on the left to inspect extracted fields and perform officer verification.
+              {t('scanner.scanLeftPrompt')}
             </div>
           )}
         </div>

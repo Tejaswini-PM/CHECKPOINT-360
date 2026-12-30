@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { BarChart3, Download } from 'lucide-react';
 import {
   Area,
@@ -20,6 +21,7 @@ import { useTracking } from '../context/TrackingContext';
 import type { DashboardData } from '../types';
 
 export const ReportsPage: React.FC = () => {
+  const { t } = useTranslation();
   const { vehicles, lastUpdateEpoch, checkPosts } = useTracking();
   const [dash, setDash] = useState<DashboardData | null>(null);
 
@@ -70,7 +72,7 @@ export const ReportsPage: React.FC = () => {
   };
 
   if (!dash) {
-    return <div className="p-6 text-sm text-slate-500">Loading analytics from backend...</div>;
+    return <div className="p-6 text-sm text-slate-500">{t('reports.loadingAnalytics')}</div>;
   }
 
   return (
@@ -80,10 +82,14 @@ export const ReportsPage: React.FC = () => {
           <BarChart3 className="w-5 h-5 text-blue-700" />
           <div>
             <h2 className="text-base font-extrabold text-navy-900">
-              Analytics, Reports &amp; Audit Trail
+              {t('reports.analyticsTitle')}
             </h2>
             <p className="text-xs text-slate-500">
-              Live backend metrics — {dash.stats.total_vehicles} vehicles • {dash.stats.total_check_posts} check posts • {dash.stats.total_alerts} alerts
+              {t('reports.analyticsSub', {
+                vehicles: dash.stats.total_vehicles,
+                cps: dash.stats.total_check_posts,
+                alerts: dash.stats.total_alerts,
+              })}
             </p>
           </div>
         </div>
@@ -91,7 +97,7 @@ export const ReportsPage: React.FC = () => {
           onClick={exportCsv}
           className="px-4 py-2 rounded-xl bg-navy-900 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-2 transition"
         >
-          <Download className="w-4 h-4" /> Export Fleet CSV
+          <Download className="w-4 h-4" /> {t('reports.exportCsv')}
         </button>
       </div>
 
@@ -99,7 +105,7 @@ export const ReportsPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
           <h3 className="text-xs font-extrabold text-navy-900 uppercase tracking-wider mb-3">
-            1. Vehicle Type Distribution
+            {t('reports.chart1')}
           </h3>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
@@ -116,7 +122,7 @@ export const ReportsPage: React.FC = () => {
 
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
           <h3 className="text-xs font-extrabold text-navy-900 uppercase tracking-wider mb-3">
-            2. Normal vs Suspicious Vehicles
+            {t('reports.chart2')}
           </h3>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
@@ -145,7 +151,7 @@ export const ReportsPage: React.FC = () => {
 
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
           <h3 className="text-xs font-extrabold text-navy-900 uppercase tracking-wider mb-3">
-            3. Check-Post-Wise Vehicle Count
+            {t('reports.chart3')}
           </h3>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
@@ -165,7 +171,7 @@ export const ReportsPage: React.FC = () => {
 
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
           <h3 className="text-xs font-extrabold text-navy-900 uppercase tracking-wider mb-3">
-            4. Vehicle Movement Speed Over Time (avg km/h)
+            {t('reports.chart4')}
           </h3>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
@@ -188,7 +194,7 @@ export const ReportsPage: React.FC = () => {
 
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
           <h3 className="text-xs font-extrabold text-navy-900 uppercase tracking-wider mb-3">
-            5. Alerts by Category
+            {t('reports.chart5')}
           </h3>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
@@ -205,7 +211,7 @@ export const ReportsPage: React.FC = () => {
 
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
           <h3 className="text-xs font-extrabold text-navy-900 uppercase tracking-wider mb-3">
-            6. Check-Post Proximity Activity
+            {t('reports.chart6')}
           </h3>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
@@ -224,17 +230,17 @@ export const ReportsPage: React.FC = () => {
       {/* Audit Log */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="px-4 py-3 bg-navy-900 text-white text-xs font-extrabold uppercase tracking-wider">
-          Recent Supervisory Audit Log
+          {t('reports.auditLogTitle')}
         </div>
         <div className="overflow-x-auto max-h-72">
           <table className="w-full text-xs text-left">
             <thead className="bg-slate-50 border-b border-slate-200 text-[10px] uppercase text-slate-500">
               <tr>
-                <th className="px-4 py-2 font-bold">Time</th>
-                <th className="px-4 py-2 font-bold">Actor</th>
-                <th className="px-4 py-2 font-bold">Action</th>
-                <th className="px-4 py-2 font-bold">Target</th>
-                <th className="px-4 py-2 font-bold">Details</th>
+                <th className="px-4 py-2 font-bold">{t('common.time')}</th>
+                <th className="px-4 py-2 font-bold">{t('reports.colActor')}</th>
+                <th className="px-4 py-2 font-bold">{t('reports.colAction')}</th>
+                <th className="px-4 py-2 font-bold">{t('reports.colTarget')}</th>
+                <th className="px-4 py-2 font-bold">{t('common.details')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

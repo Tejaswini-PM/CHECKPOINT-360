@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Camera,
   CheckCircle2,
@@ -10,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { api } from '../api/client';
+import { tCategory, tRiskStatus } from '../i18n/helpers';
 import type { OcrScanResult, Vehicle } from '../types';
 
 interface NumberPlateScannerPageProps {
@@ -21,6 +23,7 @@ export const NumberPlateScannerPage: React.FC<NumberPlateScannerPageProps> = ({
   onProceedToAddVehicle,
   onInspectVehicle,
 }) => {
+  const { t } = useTranslation();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
   const [result, setResult] = useState<OcrScanResult | null>(null);
@@ -140,16 +143,16 @@ export const NumberPlateScannerPage: React.FC<NumberPlateScannerPageProps> = ({
           <ScanLine className="w-5 h-5 text-teal-700" />
           <div>
             <h2 className="text-base font-extrabold text-navy-900">
-              Number Plate Scanner — Local OCR
+              {t('scanner.plateTitle')}
             </h2>
             <p className="text-xs text-slate-500">
-              Runs locally via RapidOCR ONNX (no paid APIs). Extracts &amp; validates plate numbers, searches the registry, and requires officer confirmation before registration.
+              {t('scanner.plateSub')}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <label className="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-            <Upload className="w-4 h-4" /> Upload Photo
+            <Upload className="w-4 h-4" /> {t('scanner.uploadPhoto')}
             <input
               type="file"
               accept="image/*"
@@ -167,7 +170,7 @@ export const NumberPlateScannerPage: React.FC<NumberPlateScannerPageProps> = ({
             }`}
           >
             {cameraActive ? <X className="w-4 h-4" /> : <Camera className="w-4 h-4" />}
-            {cameraActive ? 'Stop Camera' : 'Use Camera'}
+            {cameraActive ? t('common.stopCamera') : t('common.useCamera')}
           </button>
         </div>
       </div>
@@ -189,7 +192,7 @@ export const NumberPlateScannerPage: React.FC<NumberPlateScannerPageProps> = ({
                   onClick={captureFrame}
                   className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-2"
                 >
-                  <Camera className="w-4 h-4" /> Capture &amp; Scan Number Plate
+                  <Camera className="w-4 h-4" /> {t('scanner.captureScanPlate')}
                 </button>
               </div>
             </div>
@@ -219,7 +222,7 @@ export const NumberPlateScannerPage: React.FC<NumberPlateScannerPageProps> = ({
                 <div className="absolute inset-0 bg-navy-950/60 rounded-xl flex flex-col items-center justify-center text-white gap-2">
                   <div className="h-8 w-8 rounded-full border-4 border-sky-400 border-t-transparent animate-spin" />
                   <span className="text-xs font-bold tracking-wider uppercase">
-                    Running Local OCR...
+                    {t('scanner.runningOcr')}
                   </span>
                 </div>
               )}
@@ -227,9 +230,9 @@ export const NumberPlateScannerPage: React.FC<NumberPlateScannerPageProps> = ({
           ) : (
             <div className="text-center text-slate-400 space-y-2 p-8">
               <ScanLine className="w-12 h-12 mx-auto opacity-40" />
-              <div className="text-sm font-bold text-slate-600">Upload a vehicle photo or capture with camera</div>
+              <div className="text-sm font-bold text-slate-600">{t('scanner.plateDropHint')}</div>
               <div className="text-xs">
-                Supports JPG, PNG, WEBP. Detected number plate region will be highlighted automatically.
+                {t('scanner.plateDropSub')}
               </div>
             </div>
           )}
@@ -238,18 +241,18 @@ export const NumberPlateScannerPage: React.FC<NumberPlateScannerPageProps> = ({
         {/* OCR Extraction & Registry Match Panel */}
         <div className="xl:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 text-xs">
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-navy-900 border-b border-slate-200 pb-1.5">
-            Recognition &amp; Verification
+            {t('scanner.recognitionTitle')}
           </h3>
 
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-3">
-              <div className="text-[10px] uppercase text-slate-500 font-bold">Scan Status</div>
+              <div className="text-[10px] uppercase text-slate-500 font-bold">{t('scanner.scanStatus')}</div>
               <div className="font-extrabold text-navy-900 mt-0.5">
-                {scanning ? 'Scanning...' : result ? (result.success ? 'Detected' : 'Manual Entry') : 'Idle'}
+                {scanning ? t('scanner.runningOcr') : result ? (result.success ? t('scanner.detected') : t('scanner.manualEntry')) : t('scanner.idle')}
               </div>
             </div>
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-3">
-              <div className="text-[10px] uppercase text-slate-500 font-bold">Confidence</div>
+              <div className="text-[10px] uppercase text-slate-500 font-bold">{t('common.confidence')}</div>
               <div className="font-mono font-extrabold text-teal-700 mt-0.5">
                 {result ? `${result.confidence.toFixed(1)}%` : '—'}
               </div>
@@ -267,7 +270,7 @@ export const NumberPlateScannerPage: React.FC<NumberPlateScannerPageProps> = ({
 
           <div>
             <label className="font-semibold text-slate-600 block mb-1">
-              Extracted / Verified Registration Number
+              {t('scanner.extractedRegLabel')}
             </label>
             <div className="flex gap-2">
               <input
@@ -282,7 +285,7 @@ export const NumberPlateScannerPage: React.FC<NumberPlateScannerPageProps> = ({
                 onClick={checkRegistry}
                 className="px-3.5 rounded-xl bg-navy-900 hover:bg-blue-700 text-white font-bold flex items-center gap-1 disabled:opacity-50"
               >
-                <Search className="w-4 h-4" /> Verify
+                <Search className="w-4 h-4" /> {t('scanner.verifyBtn')}
               </button>
             </div>
           </div>
@@ -300,28 +303,28 @@ export const NumberPlateScannerPage: React.FC<NumberPlateScannerPageProps> = ({
               <div className="flex items-center justify-between font-bold">
                 <span>
                   {lookupState.exists
-                    ? 'Match Found in Vehicle Registry!'
-                    : 'Not Found in Existing Registry'}
+                    ? t('scanner.matchFound')
+                    : t('scanner.notFound')}
                 </span>
                 <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-white/80">
-                  Format: {lookupState.valid ? 'VALID' : 'CHECK'}
+                  {t('common.format')}: {lookupState.valid ? t('common.valid') : t('common.check')}
                 </span>
               </div>
               {lookupState.match && (
                 <div className="rounded-lg bg-white p-2.5 border border-emerald-200 space-y-1">
                   <div className="font-extrabold text-navy-900">
-                    {lookupState.match.id} • {lookupState.match.registration_number} ({lookupState.match.category})
+                    {lookupState.match.id} • {lookupState.match.registration_number} ({tCategory(t, lookupState.match.category)})
                   </div>
                   <div className="text-[11px] text-slate-600">
-                    Route: {lookupState.match.origin} → {lookupState.match.destination} • Status:{' '}
-                    <strong>{lookupState.match.risk_status}</strong>
+                    {t('common.route')}: {lookupState.match.origin} → {lookupState.match.destination} • {t('common.status')}:{' '}
+                    <strong>{tRiskStatus(t, lookupState.match.risk_status)}</strong>
                   </div>
                   <button
                     type="button"
                     onClick={() => onInspectVehicle(lookupState.match!.id)}
                     className="mt-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold text-[11px]"
                   >
-                    <MapPin className="w-3 h-3" /> Open Vehicle on Live Map
+                    <MapPin className="w-3 h-3" /> {t('scanner.openVehicleOnMap')}
                   </button>
                 </div>
               )}
@@ -331,7 +334,7 @@ export const NumberPlateScannerPage: React.FC<NumberPlateScannerPageProps> = ({
           {result && result.raw_texts.length > 0 && (
             <div>
               <div className="text-[10px] font-bold uppercase text-slate-500 mb-1">
-                All Detected Text Candidates
+                {t('scanner.allDetectedCandidates')}
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {result.raw_texts.map((rt, i) => (
@@ -356,11 +359,11 @@ export const NumberPlateScannerPage: React.FC<NumberPlateScannerPageProps> = ({
               className="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <FilePlus2 className="w-4 h-4" />
-              Proceed to Add New Vehicle (Prefill Plate)
+              {t('scanner.proceedAddVehicle')}
             </button>
             <p className="text-[10px] text-slate-400 text-center mt-1.5">
               <CheckCircle2 className="w-3 h-3 inline mr-1" />
-              No vehicle record is created until the officer reviews and clicks Save Vehicle.
+              {t('scanner.confirmBeforeSave')}
             </p>
           </div>
         </div>

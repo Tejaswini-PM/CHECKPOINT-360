@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import L from 'leaflet';
 import {
   AlertTriangle,
@@ -19,6 +20,8 @@ import {
   X,
 } from 'lucide-react';
 import { formatTimeIST } from '../api/client';
+import i18n from '../i18n/i18n';
+import { tCategory, tCheckPostStatus, tRiskStatus } from '../i18n/helpers';
 import type { CheckPost, RouteCorridor, Vehicle } from '../types';
 import {
   createCheckPostDivIcon,
@@ -40,14 +43,15 @@ function normalizeSearchToken(val: string): string {
 }
 
 function buildVehiclePopupHtml(v: Vehicle): string {
+  const t = i18n.t.bind(i18n);
   const isSusp = v.risk_status === 'SUSPICIOUS';
   const isReview = v.risk_status === 'UNDER_REVIEW';
   const statusColor = isSusp ? '#ef4444' : isReview ? '#f59e0b' : '#22c55e';
   const statusBg = isSusp ? '#450a0a' : isReview ? '#451a03' : '#052e16';
-  const statusLabel = v.risk_status.replace(/_/g, ' ');
+  const statusLabel = tRiskStatus(t, v.risk_status);
   const cpText = v.nearest_check_post_id
     ? `${v.nearest_check_post_id}${v.nearest_check_post_name ? ' — ' + v.nearest_check_post_name : ''}`
-    : 'Not Assigned';
+    : t('common.unassigned');
   const inspText = v.inspection_id_latest
     ? `${v.inspection_id_latest} (${statusLabel})`
     : statusLabel;
@@ -55,38 +59,38 @@ function buildVehiclePopupHtml(v: Vehicle): string {
   const lastUpdated = v.last_updated ? formatTimeIST(v.last_updated) : '—';
 
   return `
-    <div style="font-family:Inter,system-ui,sans-serif;font-size:11px;line-height:1.45;color:#0f172a;">
+    <div style="font-family:Inter,'Noto Sans Kannada','Noto Sans Devanagari',system-ui,sans-serif;font-size:11px;line-height:1.45;color:#0f172a;">
       <div style="background:#0a1628;color:#fff;padding:8px 28px 8px 11px;border-bottom:2px solid #22d3ee;">
-        <div style="font-size:9px;letter-spacing:0.08em;text-transform:uppercase;color:#67e8f9;font-weight:700;">Selected Vehicle • ${escapeHtml(v.id)}</div>
+        <div style="font-size:9px;letter-spacing:0.08em;text-transform:uppercase;color:#67e8f9;font-weight:700;">${escapeHtml(t('map.popupSelectedVehicle'))} • ${escapeHtml(v.id)}</div>
         <div style="font-size:13px;font-weight:800;font-family:ui-monospace,monospace;color:#fef08a;margin-top:1px;">${escapeHtml(v.registration_number)}</div>
       </div>
       <div style="padding:8px 11px;background:#fff;display:grid;gap:4px;">
         <div style="display:flex;justify-content:space-between;gap:8px;">
-          <span style="color:#64748b;font-weight:600;">Type</span>
-          <span style="font-weight:700;text-align:right;">${escapeHtml(v.category)}${v.make_model ? ' • ' + escapeHtml(v.make_model) : ''}</span>
+          <span style="color:#64748b;font-weight:600;">${escapeHtml(t('map.popupType'))}</span>
+          <span style="font-weight:700;text-align:right;">${escapeHtml(tCategory(t, v.category))}${v.make_model ? ' • ' + escapeHtml(v.make_model) : ''}</span>
         </div>
         <div style="display:flex;justify-content:space-between;gap:8px;">
-          <span style="color:#64748b;font-weight:600;">Location</span>
+          <span style="color:#64748b;font-weight:600;">${escapeHtml(t('map.popupLocation'))}</span>
           <span style="font-family:ui-monospace,monospace;font-size:10px;font-weight:700;text-align:right;">${escapeHtml(locText)}</span>
         </div>
         <div style="display:flex;justify-content:space-between;gap:8px;">
-          <span style="color:#64748b;font-weight:600;">Route</span>
+          <span style="color:#64748b;font-weight:600;">${escapeHtml(t('map.popupRoute'))}</span>
           <span style="font-weight:600;text-align:right;">${escapeHtml(v.origin)} → ${escapeHtml(v.destination)}</span>
         </div>
         <div style="display:flex;justify-content:space-between;gap:8px;">
-          <span style="color:#64748b;font-weight:600;">Assigned CP</span>
+          <span style="color:#64748b;font-weight:600;">${escapeHtml(t('map.popupAssignedCp'))}</span>
           <span style="font-weight:700;text-align:right;color:#0f766e;">${escapeHtml(cpText)}</span>
         </div>
         <div style="display:flex;justify-content:space-between;gap:8px;">
-          <span style="color:#64748b;font-weight:600;">Last GPS</span>
+          <span style="color:#64748b;font-weight:600;">${escapeHtml(t('map.popupLastGps'))}</span>
           <span style="font-family:ui-monospace,monospace;font-size:10px;font-weight:700;">${escapeHtml(lastUpdated)}</span>
         </div>
         <div style="display:flex;justify-content:space-between;gap:8px;">
-          <span style="color:#64748b;font-weight:600;">Inspection</span>
+          <span style="color:#64748b;font-weight:600;">${escapeHtml(t('map.popupInspection'))}</span>
           <span style="font-weight:700;text-align:right;">${escapeHtml(inspText)}</span>
         </div>
         <div style="margin-top:3px;padding:4px 7px;border-radius:6px;background:${statusBg};color:${statusColor};border:1px solid ${statusColor};font-weight:800;font-size:10px;text-align:center;">
-          ${isSusp ? '⚠ SUSPICIOUS / FLAG RAISED' : escapeHtml(statusLabel)}
+          ${isSusp ? `⚠ ${escapeHtml(t('map.popupSuspFlag'))}` : escapeHtml(statusLabel)}
           ${isSusp && v.flag_reason ? `<div style="font-weight:500;color:#fecaca;margin-top:2px;">${escapeHtml(v.flag_reason)}</div>` : ''}
         </div>
       </div>
@@ -95,42 +99,43 @@ function buildVehiclePopupHtml(v: Vehicle): string {
 }
 
 function buildCheckPostPopupHtml(cp: CheckPost): string {
+  const t = i18n.t.bind(i18n);
   const statusColor =
     cp.status === 'ACTIVE' ? '#22c55e' : cp.status === 'INCIDENT' ? '#ef4444' : '#94a3b8';
-  const officerName = cp.officer?.name || 'Unassigned';
+  const officerName = cp.officer?.name || t('common.unassigned');
   const officerDesig = cp.officer?.designation ? ` (${cp.officer.designation})` : '';
-  const direction = cp.corridor_label || cp.location_desc || 'District Hub';
+  const direction = cp.corridor_label || cp.location_desc || t('map.centralHub');
   const coords = `${cp.latitude.toFixed(5)}, ${cp.longitude.toFixed(5)}`;
 
   return `
-    <div style="font-family:Inter,system-ui,sans-serif;font-size:11px;line-height:1.45;color:#0f172a;">
+    <div style="font-family:Inter,'Noto Sans Kannada','Noto Sans Devanagari',system-ui,sans-serif;font-size:11px;line-height:1.45;color:#0f172a;">
       <div style="background:#083344;color:#fff;padding:8px 28px 8px 11px;border-bottom:2px solid #fde047;">
-        <div style="font-size:9px;letter-spacing:0.08em;text-transform:uppercase;color:#67e8f9;font-weight:700;">Selected Check Post</div>
+        <div style="font-size:9px;letter-spacing:0.08em;text-transform:uppercase;color:#67e8f9;font-weight:700;">${escapeHtml(t('map.popupSelectedCp'))}</div>
         <div style="font-size:13px;font-weight:800;color:#fef08a;margin-top:1px;">${escapeHtml(cp.id)} — ${escapeHtml(cp.name)}</div>
       </div>
       <div style="padding:8px 11px;background:#fff;display:grid;gap:4px;">
         <div style="display:flex;justify-content:space-between;gap:8px;">
-          <span style="color:#64748b;font-weight:600;">Assigned Officer</span>
+          <span style="color:#64748b;font-weight:600;">${escapeHtml(t('map.popupAssignedOfficer'))}</span>
           <span style="font-weight:800;text-align:right;color:#0a1628;">${escapeHtml(officerName)}${escapeHtml(officerDesig)}</span>
         </div>
         <div style="display:flex;justify-content:space-between;gap:8px;">
-          <span style="color:#64748b;font-weight:600;">Corridor / Dir</span>
+          <span style="color:#64748b;font-weight:600;">${escapeHtml(t('map.popupCorridorDir'))}</span>
           <span style="font-weight:700;text-align:right;">${escapeHtml(direction)}</span>
         </div>
         <div style="display:flex;justify-content:space-between;gap:8px;">
-          <span style="color:#64748b;font-weight:600;">GPS Coords</span>
+          <span style="color:#64748b;font-weight:600;">${escapeHtml(t('map.popupGpsCoords'))}</span>
           <span style="font-family:ui-monospace,monospace;font-size:10px;font-weight:700;">${escapeHtml(coords)}</span>
         </div>
         <div style="display:flex;justify-content:space-between;gap:8px;">
-          <span style="color:#64748b;font-weight:600;">Nearby Vehicles</span>
+          <span style="color:#64748b;font-weight:600;">${escapeHtml(t('map.popupNearbyVehicles'))}</span>
           <span style="font-weight:800;color:#0f766e;">${escapeHtml(cp.nearby_vehicles_count)}</span>
         </div>
         <div style="display:flex;justify-content:space-between;gap:8px;">
-          <span style="color:#64748b;font-weight:600;">Suspicious Nearby</span>
+          <span style="color:#64748b;font-weight:600;">${escapeHtml(t('map.popupSuspNearby'))}</span>
           <span style="font-weight:800;color:${cp.nearby_suspicious_count > 0 ? '#dc2626' : '#475569'};">${escapeHtml(cp.nearby_suspicious_count)}</span>
         </div>
         <div style="margin-top:3px;padding:4px 7px;border-radius:6px;background:#0a1628;color:${statusColor};border:1px solid ${statusColor};font-weight:800;font-size:10px;text-align:center;">
-          Status: ${escapeHtml(cp.status)}
+          ${escapeHtml(t('map.popupStatus'))}: ${escapeHtml(tCheckPostStatus(t, cp.status))}
         </div>
       </div>
     </div>
@@ -217,6 +222,7 @@ export const GisMap: React.FC<GisMapProps> = ({
   initialFilter = 'ALL',
   className = '',
 }) => {
+  const { t, i18n: i18nHook } = useTranslation();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapDivRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -828,7 +834,7 @@ export const GisMap: React.FC<GisMapProps> = ({
       selectionPopupRef.current.setLatLng(latlng);
       selectionPopupRef.current.setContent(html);
     }
-  }, [selectedVehicleId, selectedCheckPostId, vehicles, checkPosts]);
+  }, [selectedVehicleId, selectedCheckPostId, vehicles, checkPosts, i18nHook.language]);
 
   // Fullscreen listener
   useEffect(() => {
@@ -902,7 +908,7 @@ export const GisMap: React.FC<GisMapProps> = ({
       {pickCoordMode && (
         <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[1000] bg-blue-700 text-white px-4 py-2 rounded-full shadow-xl border border-blue-300/50 text-xs font-bold flex items-center gap-2">
           <Crosshair className="w-4 h-4 animate-pulse" />
-          Click anywhere on the Shivamogga map to set the new check-post coordinates
+          {t('map.pickBanner')}
           {pickedCoords && (
             <span className="font-mono bg-blue-900/70 px-2 py-0.5 rounded-full text-[11px]">
               {pickedCoords.lat.toFixed(4)}, {pickedCoords.lon.toFixed(4)}
@@ -916,7 +922,7 @@ export const GisMap: React.FC<GisMapProps> = ({
         <div className="absolute top-14 left-1/2 -translate-x-1/2 z-[1000] bg-amber-50 border border-amber-300 text-amber-900 px-3.5 py-2 rounded-lg shadow-md text-xs flex items-center gap-2 max-w-md">
           <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0" />
           <span>
-            Map tiles are currently unreachable. OpenStreetMap road corridor geometry and live vehicle markers remain active.
+            {t('map.tileError')}
           </span>
         </div>
       )}
@@ -943,7 +949,7 @@ export const GisMap: React.FC<GisMapProps> = ({
                   setSearchResultsOpen(false);
                 }
               }}
-              placeholder="Search reg, name, VH, CP, officer..."
+              placeholder={t('map.searchPlaceholder')}
               className="w-44 sm:w-56 text-[11px] bg-transparent focus:outline-none text-navy-900 placeholder-slate-400 font-medium"
             />
             {mapSearch && (
@@ -954,7 +960,7 @@ export const GisMap: React.FC<GisMapProps> = ({
                   setSearchResultsOpen(false);
                 }}
                 className="text-slate-400 hover:text-slate-700 ml-1"
-                title="Clear search text"
+                title={t('map.clearSearch')}
               >
                 <X className="w-3 h-3" />
               </button>
@@ -988,7 +994,7 @@ export const GisMap: React.FC<GisMapProps> = ({
               ) : (
                 <div className="px-3 py-2.5 text-[11px] text-slate-600 flex items-center gap-2">
                   <AlertTriangle className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
-                  <span>No matching vehicle or check post found for &ldquo;{mapSearch.trim()}&rdquo;.</span>
+                  <span>{t('map.noMatches', { query: mapSearch.trim() })}</span>
                 </div>
               )}
             </div>
@@ -1007,7 +1013,7 @@ export const GisMap: React.FC<GisMapProps> = ({
               onClearSelection();
             }}
             className="px-2.5 py-1.5 rounded-xl bg-cyan-950/95 hover:bg-cyan-900 text-yellow-200 border border-cyan-400 shadow-md backdrop-blur text-[11px] font-extrabold flex items-center gap-1.5 transition"
-            title="Clear current map highlight and selection"
+            title={t('map.clearSelectionTitle')}
           >
             <span className="h-2 w-2 rounded-full bg-cyan-300 animate-pulse" />
             <span className="max-w-[140px] truncate">
@@ -1016,7 +1022,7 @@ export const GisMap: React.FC<GisMapProps> = ({
                 : `${activeSelectedCp!.id} • ${activeSelectedCp!.name}`}
             </span>
             <X className="w-3.5 h-3.5 text-cyan-200 hover:text-white" />
-            <span className="hidden sm:inline text-[10px] text-cyan-200 font-semibold">Clear</span>
+            <span className="hidden sm:inline text-[10px] text-cyan-200 font-semibold">{t('map.clearSelection')}</span>
           </button>
         )}
 
@@ -1024,18 +1030,18 @@ export const GisMap: React.FC<GisMapProps> = ({
           value={filterMode}
           onChange={(e) => setFilterMode(e.target.value as MapFilterMode)}
           className="px-2.5 py-1.5 rounded-xl bg-white/95 backdrop-blur border border-slate-200 shadow-md text-[11px] font-bold text-navy-900"
-          title="Filter map markers"
+          title={t('map.filterTitle')}
         >
-          <option value="ALL">All Vehicles ({vehicles.length})</option>
-          <option value="NORMAL">Normal Vehicles</option>
-          <option value="SUSPICIOUS">Suspicious / Frozen ({suspiciousCount})</option>
-          <option value="UNDER_REVIEW">Under Review</option>
-          <option value="CAR">Cars Only</option>
-          <option value="BIKE">Bikes Only</option>
-          <option value="TRUCK">Trucks Only</option>
-          <option value="BUS">Buses Only</option>
-          <option value="CHECKPOSTS">Active Check Posts</option>
-          <option value="INACTIVE_CPS">Inactive Check Posts</option>
+          <option value="ALL">{t('map.filterAll', { count: vehicles.length })}</option>
+          <option value="NORMAL">{t('map.filterNormal')}</option>
+          <option value="SUSPICIOUS">{t('map.filterSuspicious', { count: suspiciousCount })}</option>
+          <option value="UNDER_REVIEW">{t('map.filterReview')}</option>
+          <option value="CAR">{t('map.filterCar')}</option>
+          <option value="BIKE">{t('map.filterBike')}</option>
+          <option value="TRUCK">{t('map.filterTruck')}</option>
+          <option value="BUS">{t('map.filterBus')}</option>
+          <option value="CHECKPOSTS">{t('map.filterCheckPosts')}</option>
+          <option value="INACTIVE_CPS">{t('map.filterInactiveCps')}</option>
         </select>
 
         {/* Route & Corridor layer toggles */}
@@ -1049,7 +1055,7 @@ export const GisMap: React.FC<GisMapProps> = ({
           }`}
         >
           <Route className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Routes</span>
+          <span className="hidden sm:inline">{t('map.routes')}</span>
         </button>
 
         <div className="relative">
@@ -1059,13 +1065,13 @@ export const GisMap: React.FC<GisMapProps> = ({
             className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-slate-200 bg-white/95 backdrop-blur text-slate-700 hover:bg-slate-100 shadow-md flex items-center gap-1.5"
           >
             <Layers className="w-3.5 h-3.5 text-blue-700" />
-            <span className="hidden sm:inline">7 Corridors</span>
+            <span className="hidden sm:inline">{t('map.corridorsCount')}</span>
           </button>
           {showCorridorMenu && (
             <div className="absolute top-full left-0 mt-1.5 w-72 rounded-xl bg-white/98 backdrop-blur border border-slate-200 shadow-xl p-2.5 z-[1100]">
               <div className="flex items-center justify-between pb-2 mb-1.5 border-b border-slate-100">
                 <span className="text-[11px] font-extrabold text-navy-900 uppercase tracking-wider">
-                  Shivamogga Corridors
+                  {t('map.corridorsTitle')}
                 </span>
                 <button
                   type="button"
@@ -1086,18 +1092,18 @@ export const GisMap: React.FC<GisMapProps> = ({
                   }}
                   className="text-[10px] font-bold text-blue-700 hover:underline"
                 >
-                  Toggle All
+                  {t('map.toggleAll')}
                 </button>
               </div>
               <div className="space-y-1 max-h-72 overflow-y-auto">
                 {routes.map((r) => {
                   const cpMeta: Record<string, { cp: string; name: string; info?: string }> = {
-                    'COR-1': { cp: 'CP-02', name: 'Bhadravathi Check Post' },
-                    'COR-2': { cp: 'CP-03', name: 'Sagara Check Post' },
-                    'COR-3': { cp: 'CP-04', name: 'Thirthahalli Check Post' },
-                    'COR-4': { cp: 'CP-05', name: 'Holehonnur Check Post' },
-                    'COR-5': { cp: 'CP-06', name: 'Honnali Check Post', info: 'SH 25' },
-                    'COR-6': { cp: 'CP-07', name: 'Additional District Check Post' },
+                    'COR-1': { cp: 'CP-02', name: t('map.cp02Name') },
+                    'COR-2': { cp: 'CP-03', name: t('map.cp03Name') },
+                    'COR-3': { cp: 'CP-04', name: t('map.cp04Name') },
+                    'COR-4': { cp: 'CP-05', name: t('map.cp05Name') },
+                    'COR-5': { cp: 'CP-06', name: t('map.cp06Name'), info: 'SH 25' },
+                    'COR-6': { cp: 'CP-07', name: t('map.cp07Name') },
                   };
                   const meta = cpMeta[r.corridor_id];
                   const checked = enabledCorridors[r.corridor_id] !== false;
@@ -1127,7 +1133,7 @@ export const GisMap: React.FC<GisMapProps> = ({
                         <span className="block text-[10px] text-slate-400">
                           {meta?.info
                             ? meta.info
-                            : `${r.highway} • ${r.distance_km} km • ${r.geometry_source === 'osrm_osm' ? 'OSM road' : 'Illustrative'}`}
+                            : `${r.highway} • ${r.distance_km} ${t('common.km')} • ${r.geometry_source === 'osrm_osm' ? t('map.osmRoad') : t('map.illustrative')}`}
                         </span>
                       </span>
                     </label>
@@ -1150,8 +1156,8 @@ export const GisMap: React.FC<GisMapProps> = ({
                   />
                   <span className="h-2.5 w-2.5 rounded-full flex-shrink-0 mt-1 bg-teal-700" />
                   <span className="leading-tight text-slate-700">
-                    <strong className="text-navy-900">CP-01 — Shivamogga Central Check Post</strong>
-                    <span className="block text-[10px] text-slate-400">Central Hub (Gateway to Malnad)</span>
+                    <strong className="text-navy-900">CP-01 — {t('map.cp01Name')}</strong>
+                    <span className="block text-[10px] text-slate-400">{t('map.centralHub')}</span>
                   </span>
                 </label>
               </div>
@@ -1167,7 +1173,7 @@ export const GisMap: React.FC<GisMapProps> = ({
               ? 'bg-navy-900 text-white border-navy-800'
               : 'bg-white/95 text-slate-600 border-slate-200 hover:bg-slate-100'
           }`}
-          title="Toggle town labels"
+          title={t('map.toggleTownLabels')}
         >
           <Eye className="w-3.5 h-3.5" />
         </button>
@@ -1180,7 +1186,7 @@ export const GisMap: React.FC<GisMapProps> = ({
             type="button"
             onClick={() => mapRef.current?.zoomIn()}
             className="h-8 w-8 flex items-center justify-center text-slate-700 hover:bg-slate-100 border-b border-slate-100"
-            title="Zoom in"
+            title={t('map.zoomIn')}
           >
             <Plus className="w-4 h-4" />
           </button>
@@ -1188,7 +1194,7 @@ export const GisMap: React.FC<GisMapProps> = ({
             type="button"
             onClick={() => mapRef.current?.zoomOut()}
             className="h-8 w-8 flex items-center justify-center text-slate-700 hover:bg-slate-100"
-            title="Zoom out"
+            title={t('map.zoomOut')}
           >
             <Minus className="w-4 h-4" />
           </button>
@@ -1198,7 +1204,7 @@ export const GisMap: React.FC<GisMapProps> = ({
           type="button"
           onClick={locateHub}
           className="h-8 w-8 rounded-xl bg-white/95 backdrop-blur border border-slate-200 shadow-md flex items-center justify-center text-blue-700 hover:bg-blue-50"
-          title="Locate Shivamogga City"
+          title={t('map.locateCity')}
         >
           <Navigation className="w-4 h-4" />
         </button>
@@ -1207,7 +1213,7 @@ export const GisMap: React.FC<GisMapProps> = ({
           type="button"
           onClick={resetView}
           className="h-8 w-8 rounded-xl bg-white/95 backdrop-blur border border-slate-200 shadow-md flex items-center justify-center text-slate-700 hover:bg-slate-100"
-          title="Reset map view"
+          title={t('map.resetView')}
         >
           <RotateCcw className="w-4 h-4" />
         </button>
@@ -1220,7 +1226,7 @@ export const GisMap: React.FC<GisMapProps> = ({
               ? 'bg-navy-900 text-sky-300 border-navy-800'
               : 'bg-white/95 text-slate-700 border-slate-200 hover:bg-slate-100'
           }`}
-          title={baseLayer === 'road' ? 'Switch to Satellite Layer' : 'Switch to Road Map (OSM)'}
+          title={baseLayer === 'road' ? t('map.switchSatellite') : t('map.switchRoad')}
         >
           {baseLayer === 'road' ? <Satellite className="w-4 h-4" /> : <MapIcon className="w-4 h-4" />}
         </button>
@@ -1229,7 +1235,7 @@ export const GisMap: React.FC<GisMapProps> = ({
           type="button"
           onClick={toggleFullscreen}
           className="h-8 w-8 rounded-xl bg-white/95 backdrop-blur border border-slate-200 shadow-md flex items-center justify-center text-slate-700 hover:bg-slate-100"
-          title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen map'}
+          title={isFullscreen ? t('map.exitFullscreen') : t('map.fullscreen')}
         >
           {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
         </button>
@@ -1239,25 +1245,25 @@ export const GisMap: React.FC<GisMapProps> = ({
       <div className="absolute bottom-3 left-3 z-[800] rounded-xl bg-white/94 backdrop-blur border border-slate-200 shadow-lg px-3 py-2 text-[10px] max-w-[92%]">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold text-slate-700">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-emerald-600" /> Normal
+            <span className="h-2.5 w-2.5 rounded-sm bg-emerald-600" /> {t('map.legendNormal')}
           </span>
           <span className="inline-flex items-center gap-1.5 text-red-700">
-            <span className="h-2.5 w-2.5 rounded-sm bg-red-600 ring-2 ring-red-300" /> Suspicious
+            <span className="h-2.5 w-2.5 rounded-sm bg-red-600 ring-2 ring-red-300" /> {t('map.legendSuspicious')}
           </span>
           <span className="inline-flex items-center gap-1.5 text-amber-700">
-            <span className="h-2.5 w-2.5 rounded-sm bg-amber-500" /> Review / Near CP
+            <span className="h-2.5 w-2.5 rounded-sm bg-amber-500" /> {t('map.legendReview')}
           </span>
           <span className="inline-flex items-center gap-1.5 text-cyan-800">
-            <span className="h-2.5 w-2.5 rounded-sm bg-cyan-600 ring-2 ring-yellow-300" /> Selected
+            <span className="h-2.5 w-2.5 rounded-sm bg-cyan-600 ring-2 ring-yellow-300" /> {t('map.legendSelected')}
           </span>
           <span className="inline-flex items-center gap-1.5 text-teal-800 border-l border-slate-300 pl-2.5">
-            <Shield className="w-3 h-3 text-teal-700" /> Check Post
+            <Shield className="w-3 h-3 text-teal-700" /> {t('map.legendCheckPost')}
           </span>
         </div>
         {!compact && (
           <div className="mt-1 text-[9px] text-slate-500 flex flex-wrap gap-x-2">
-            <span>Symbols: Car • Bike • Truck • Bus (rotated arrow = heading)</span>
-            <span>• Demo GIS simulation (OpenStreetMap road geometry)</span>
+            <span>{t('map.legendNote')}</span>
+            <span>• {t('map.legendDemo')}</span>
           </div>
         )}
       </div>

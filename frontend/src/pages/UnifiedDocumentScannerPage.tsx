@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
   ArrowRight,
@@ -18,6 +19,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { api, formatBytes } from '../api/client';
+import { tDocStatus, tDocType, tOcrState, tUploadState } from '../i18n/helpers';
 import {
   optimizeDocumentImage,
   pollBatchDocumentStatus,
@@ -125,6 +127,7 @@ function guessDocTypeFromName(filename: string, used: Set<DocTypeKey>): DocTypeK
 export const UnifiedDocumentScannerPage: React.FC<{
   onProceedToRegistration: (handoff: VerifiedSessionHandoff) => void;
 }> = ({ onProceedToRegistration }) => {
+  const { t } = useTranslation();
   const [activeDoc, setActiveDoc] = useState<DocTypeKey>('RC');
   const [slots, setSlots] = useState<Record<DocTypeKey, SlotStatus>>(() => {
     const init = {} as Record<DocTypeKey, SlotStatus>;
@@ -240,7 +243,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
             verification: { matched_checks: [], issues: [] },
             prefill: dr.extracted_fields || {},
             draft: dr,
-            note: 'Restored pending draft from SQLite — OCR extraction & RC-reference consistency check only.',
+            note: t('scanner.restoredDraftNote'),
           });
         }
       })
@@ -340,7 +343,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
       const existingSlotHash = slotsRef.current[docKey]?.fileHash;
       if (existingSlotHash === opt.sha256 && scannedMapRef.current[docKey]?.processing_status === 'COMPLETED') {
         updateSlot(docKey, { uploadState: 'COMPLETED', uploadPct: 100, ocrState: 'CACHED' });
-        setMsg(`${docKey.replace('_', ' ')} already uploaded — reused existing extraction.`);
+        setMsg(t('scanner.alreadyUploadedMsg', { doc: tDocType(t, docKey) }));
         return;
       }
 
@@ -377,7 +380,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
       updateSlot(docKey, {
         uploadState: 'FAILED',
         ocrState: 'FAILED',
-        error: err instanceof Error ? err.message : 'Upload failed.',
+        error: err instanceof Error ? err.message : t('scanner.uploadFailed'),
       });
     }
   };
@@ -400,7 +403,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
 
     // Mark all PENDING immediately so UI shows instant queue feedback
     assignments.forEach((a) => updateSlot(a.key, { uploadState: 'PENDING', uploadPct: 0, ocrState: 'QUEUED' }));
-    setMsg(`Uploading ${assignments.length} document(s) concurrently (limit: ${concurrency})...`);
+    setMsg(t('scanner.uploadingConcurrentMsg', { count: assignments.length, limit: concurrency }));
 
     await runWithConcurrency(assignments, concurrency, async (item) => {
       await processSingleUpload(item.key, item.file);
@@ -419,7 +422,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
         }
       }, 60);
     } catch {
-      setError('Camera unavailable — please upload a photo or PDF.');
+      setError(t('scanner.cameraUnavailable'));
     }
   };
 
@@ -451,7 +454,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
         : rec.effective_fields?.registration_number || '';
     const val = rawVal.trim().toUpperCase();
     if (!val) {
-      setError('Enter a valid registration number (e.g. KA-14-AB-4829) before clicking Save Fix.');
+      setError(t('scanner.enterRegError'));
       return;
     }
     try {
@@ -464,9 +467,9 @@ export const UnifiedDocumentScannerPage: React.FC<{
       setScannedMap((p) => ({ ...p, [activeDoc]: res.document }));
       setEditRegMap((p) => ({ ...p, [activeDoc]: val }));
       setSessionResult(null);
-      setMsg(`Saved officer-verified registration number (${val}) for ${activeDoc.replace('_', ' ')}.`);
+      setMsg(t('scanner.savedFixMsg', { val, doc: tDocType(t, activeDoc) }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save correction');
+      setError(err instanceof Error ? err.message : t('scanner.saveCorrectionFailed'));
     }
   };
 
@@ -499,7 +502,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
 
   const markNA = async (status: 'NOT_APPLICABLE' | 'UNAVAILABLE') => {
     if (!naReason.trim()) {
-      setError('Enter a reason before marking N/A or Unavailable.');
+      setError(t('scanner.enterNaReasonError'));
       return;
     }
     try {
@@ -509,7 +512,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
       setNaReason('');
       setSessionResult(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Status update failed');
+      setError(err instanceof Error ? err.message : t('scanner.statusUpdateFailed'));
     }
   };
 
@@ -518,7 +521,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
       (d) => d && d.id && d.processing_status !== 'PROCESSING'
     );
     if (readyDocs.length === 0) {
-      setError('No completed documents ready to verify yet. Wait for OCR to finish or mark documents N/A.');
+      setError(t('scanner.noReadyDocsError'));
       return null;
     }
     setVerifying(true);
@@ -530,13 +533,13 @@ export const UnifiedDocumentScannerPage: React.FC<{
       setSessionResult(res);
       if (res.draft_id) setDraftId(res.draft_id);
       setOverrideApplied(false);
-      setMsg(`Saved pending draft ${res.draft_id} & verification session ${res.session_id} (${res.overall_status}).`);
+      setMsg(t('scanner.savedDraftMsg', { draftId: res.draft_id, sessionId: res.session_id, status: tDocStatus(t, res.overall_status) }));
       window.setTimeout(() => {
         summaryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }, 60);
       return res;
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Compare & Verify failed.');
+      setError(err instanceof Error ? err.message : t('scanner.compareVerifyFailed'));
       return null;
     } finally {
       setVerifying(false);
@@ -582,18 +585,18 @@ export const UnifiedDocumentScannerPage: React.FC<{
       updateSlot(docKey, { ocrState: 'PROCESSING', error: undefined });
       const res = await api.reprocessDocument(rec.id);
       setScannedMap((p) => ({ ...p, [docKey]: res.document }));
-      setMsg(`Reprocessing ${docKey.replace('_', ' ')} (${rec.id}) in background...`);
+      setMsg(t('scanner.reprocessingMsg', { doc: tDocType(t, docKey), id: rec.id }));
     } catch (err) {
       updateSlot(docKey, {
         ocrState: 'FAILED',
-        error: err instanceof Error ? err.message : 'Reprocess failed',
+        error: err instanceof Error ? err.message : t('scanner.reprocessFailedMsg'),
       });
     }
   };
 
   const handleOverride = async () => {
     if (!sessionResult || overrideReason.trim().length < 5) {
-      setError('Provide a documented reason (min 5 characters).');
+      setError(t('scanner.minOverrideError'));
       return;
     }
     try {
@@ -602,7 +605,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
       setSessionResult({ ...sessionResult, can_proceed_registration: true });
       setOverrideOpen(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Override failed');
+      setError(err instanceof Error ? err.message : t('scanner.overrideFailed'));
     }
   };
 
@@ -650,20 +653,20 @@ export const UnifiedDocumentScannerPage: React.FC<{
         <div>
           <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-sky-300 flex items-center gap-1.5">
             <Zap className="w-3.5 h-3.5 text-amber-300" />
-            High-Speed Unified Document Verification (Parallel Upload + Cached Reg-Only OCR)
+            {t('scanner.unifiedTag')}
           </div>
           <h2 className="text-lg font-extrabold mt-0.5">
-            All 6 Vehicle Documents — {completedCount}/6 Verified Ready
+            {t('scanner.unifiedTitle', { count: completedCount })}
           </h2>
           <p className="text-[11px] text-blue-100/80">
-            Client-side WebP compression • SHA-256 deduplication cache • Non-blocking background OCR (navigate freely while processing)
+            {t('scanner.unifiedSub')}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <div className="flex items-center gap-1.5 bg-white/10 rounded-xl px-2.5 py-1.5">
             <Layers className="w-3.5 h-3.5 text-sky-300" />
-            <span className="text-[10px] font-bold">Parallel:</span>
+            <span className="text-[10px] font-bold">{t('scanner.parallel')}</span>
             <select
               value={concurrency}
               onChange={(e) => setConcurrency(Number(e.target.value))}
@@ -676,7 +679,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
           </div>
 
           <label className="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-extrabold flex items-center gap-2 cursor-pointer shadow">
-            <Upload className="w-4 h-4" /> Upload All 6 Together
+            <Upload className="w-4 h-4" /> {t('scanner.uploadAll6')}
             <input
               type="file"
               multiple
@@ -695,19 +698,19 @@ export const UnifiedDocumentScannerPage: React.FC<{
             disabled={verifying || readyDocsCount === 0}
             title={
               readyDocsCount === 0
-                ? 'Upload at least 1 document and wait for OCR to complete'
+                ? t('scanner.noReadyDocsError')
                 : processingCount > 0
-                  ? `Verify ${readyDocsCount} ready document(s) now (${processingCount} still processing)`
-                  : 'Compare & Verify all uploaded documents'
+                  ? t('scanner.compareVerifyReady', { count: readyDocsCount })
+                  : t('scanner.compareVerify')
             }
             className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold flex items-center gap-2 shadow disabled:opacity-50"
           >
             <ShieldAlert className="w-4 h-4" />
             {verifying
-              ? 'Verifying...'
+              ? t('scanner.verifying')
               : processingCount > 0 && readyDocsCount > 0
-                ? `Compare & Verify (${readyDocsCount} ready)`
-                : 'Compare & Verify'}
+                ? t('scanner.compareVerifyReady', { count: readyDocsCount })
+                : t('scanner.compareVerify')}
           </button>
 
           {readyDocsCount > 0 && (
@@ -717,7 +720,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
                 onClick={() => setShowExtractedModal(true)}
                 className="px-3 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-white font-bold text-[11px]"
               >
-                View Extracted Information
+                {t('scanner.viewExtractedInfo')}
               </button>
               <button
                 type="button"
@@ -725,7 +728,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
                 disabled={verifying || processingCount > 0}
                 className="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-extrabold text-[11px] flex items-center gap-1.5 shadow disabled:opacity-50"
               >
-                Save Verification &amp; Continue to Registration <ArrowRight className="w-3.5 h-3.5" />
+                {t('scanner.saveContinueReg')} <ArrowRight className="w-3.5 h-3.5" />
               </button>
               <button
                 type="button"
@@ -740,7 +743,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
                 }}
                 className="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-[11px]"
               >
-                Clear All
+                {t('scanner.clearAll')}
               </button>
             </>
           )}
@@ -777,11 +780,11 @@ export const UnifiedDocumentScannerPage: React.FC<{
               <div className="flex items-center justify-between">
                 <Icon className={`w-4 h-4 ${isActive ? 'text-sky-300' : 'text-blue-700'}`} />
                 <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${UPLOAD_BADGE[st.uploadState]}`}>
-                  {st.uploadState}
+                  {tUploadState(t, st.uploadState)}
                 </span>
               </div>
 
-              <div className="text-xs font-extrabold truncate">{ds.short}</div>
+              <div className="text-xs font-extrabold truncate">{t(`enums.docShort.${ds.key}`, { defaultValue: ds.short })}</div>
 
               {/* Individual Upload Progress Bar */}
               <div className="w-full h-1.5 rounded-full bg-slate-200/80 overflow-hidden">
@@ -796,7 +799,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
               {/* Separate OCR Status */}
               <div className="flex items-center justify-between text-[9.5px] font-mono">
                 <span className={st.ocrState === 'CACHED' ? 'text-amber-500 font-bold' : st.ocrState === 'PROCESSING' ? 'text-sky-400 animate-pulse font-bold' : ''}>
-                  OCR: {st.ocrState}
+                  OCR: {tOcrState(t, st.ocrState)}
                 </span>
                 {st.ocrMs !== undefined && st.ocrMs > 0 && (
                   <span className="opacity-75">{Math.round(st.ocrMs)}ms</span>
@@ -817,7 +820,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
 
               {vStat && (
                 <span className={`mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-extrabold border text-center ${VERIFY_BADGE[vStat] || ''}`}>
-                  {vStat === 'MANUAL VERIFICATION REQUIRED' ? 'MANUAL REVIEW' : vStat}
+                  {vStat === 'MANUAL VERIFICATION REQUIRED' ? t('common.manualReview') : tDocStatus(t, vStat)}
                 </span>
               )}
 
@@ -835,7 +838,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
                   }}
                   className="mt-0.5 w-full rounded bg-red-600 hover:bg-red-700 text-white py-0.5 text-[9px] font-bold"
                 >
-                  Reprocess Failed Document
+                  {t('scanner.reprocessFailed')}
                 </button>
               )}
             </button>
@@ -859,22 +862,22 @@ export const UnifiedDocumentScannerPage: React.FC<{
                 ) : (
                   <AlertTriangle className="w-5 h-5 text-red-600" />
                 )}
-                Session {sessionResult.session_id} — {sessionResult.overall_status}
-                {overrideApplied && <span className="px-2 py-0.5 rounded bg-blue-700 text-white text-[10px]">OVERRIDE APPROVED</span>}
+                {t('vehicles.sessionMeta', { id: sessionResult.session_id })} — {tDocStatus(t, sessionResult.overall_status)}
+                {overrideApplied && <span className="px-2 py-0.5 rounded bg-blue-700 text-white text-[10px]">{t('scanner.overrideApproved')}</span>}
               </div>
               <p className="text-[11px] text-slate-600 mt-0.5">{sessionResult.note}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               {!sessionResult.can_proceed_registration && (
                 <button onClick={() => setOverrideOpen((o) => !o)} className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold">
-                  Manual Verification / Override
+                  {t('scanner.manualOverrideBtn')}
                 </button>
               )}
               <button
                 onClick={handleSaveAndContinue}
                 className="px-4 py-2 rounded-xl bg-navy-900 hover:bg-blue-700 text-white font-extrabold flex items-center gap-1.5"
               >
-                Save Verification &amp; Continue to Registration <ArrowRight className="w-4 h-4" />
+                {t('scanner.saveContinueReg')} <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -888,11 +891,11 @@ export const UnifiedDocumentScannerPage: React.FC<{
                 '';
               return (
                 <div key={ds.key} className={`rounded-lg border px-2.5 py-1.5 text-[10px] font-bold ${VERIFY_BADGE[st] || 'bg-white'}`}>
-                  <div className="truncate">{ds.short}</div>
-                  <div className="mt-0.5">{st}</div>
+                  <div className="truncate">{t(`enums.docShort.${ds.key}`, { defaultValue: ds.short })}</div>
+                  <div className="mt-0.5">{tDocStatus(t, st)}</div>
                   {ds.key !== 'DRIVING_LICENCE' && (
                     <div className="mt-0.5 font-mono text-[9.5px] opacity-85 truncate">
-                      {regVal || 'No reg found'}
+                      {regVal || t('scanner.noRegFound')}
                     </div>
                   )}
                 </div>
@@ -913,7 +916,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
             sessionResult.verification.issues.length > 0 && (
               <div className="rounded-lg bg-white/80 border border-red-200 px-3 py-2 text-[11px] space-y-1">
                 <div className="font-extrabold text-red-800 uppercase text-[10px]">
-                  Detected Issues ({sessionResult.verification.issues.length})
+                  {t('scanner.detectedIssues', { count: sessionResult.verification.issues.length })}
                 </div>
                 {sessionResult.verification.issues.map((iss: any, idx: number) => (
                   <div key={idx} className={iss.severity === 'RED' ? 'text-red-800 font-semibold' : 'text-amber-800'}>
@@ -928,11 +931,11 @@ export const UnifiedDocumentScannerPage: React.FC<{
               <input
                 value={overrideReason}
                 onChange={(e) => setOverrideReason(e.target.value)}
-                placeholder="Authorized reason for manual override (audit-logged)..."
+                placeholder={t('scanner.overridePlaceholder')}
                 className="flex-1 min-w-[260px] rounded-lg border border-amber-400 bg-white px-3 py-2"
               />
               <button onClick={handleOverride} className="px-4 py-2 rounded-lg bg-amber-600 text-white font-bold">
-                Confirm Authorized Override
+                {t('scanner.confirmOverride')}
               </button>
             </div>
           )}
@@ -943,10 +946,10 @@ export const UnifiedDocumentScannerPage: React.FC<{
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 text-xs">
         <div className="xl:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-extrabold text-navy-900 text-sm">{spec.label}</h3>
+            <h3 className="font-extrabold text-navy-900 text-sm">{tDocType(t, spec.key)}</h3>
             <div className="flex gap-2">
               <label className="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-blue-700 text-white font-bold flex items-center gap-1.5 cursor-pointer">
-                <Upload className="w-3.5 h-3.5" /> Select File
+                <Upload className="w-3.5 h-3.5" /> {t('common.selectFile')}
                 <input
                   type="file"
                   accept="image/*,.pdf"
@@ -964,7 +967,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
                 className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 ${camOpen ? 'bg-red-600 text-white' : 'bg-teal-700 text-white'}`}
               >
                 {camOpen ? <X className="w-3.5 h-3.5" /> : <Camera className="w-3.5 h-3.5" />}
-                {camOpen ? 'Stop' : 'Camera'}
+                {camOpen ? t('scanner.stop') : t('common.camera')}
               </button>
               <button
                 type="button"
@@ -980,7 +983,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
             <div className="space-y-2">
               <video ref={videoRef} className="w-full max-h-60 rounded-xl bg-black" muted playsInline />
               <button onClick={snapPhoto} className="px-4 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">
-                Capture &amp; Fast Upload
+                {t('scanner.captureFastUpload')}
               </button>
             </div>
           ) : (
@@ -989,27 +992,27 @@ export const UnifiedDocumentScannerPage: React.FC<{
                 isPdfMap[activeDoc] ? (
                   <div className="text-center space-y-2 text-navy-900">
                     <FileText className="w-10 h-10 mx-auto text-blue-700" />
-                    <div className="font-bold text-xs">{lastFilesRef.current[activeDoc]?.name || 'PDF Document'}</div>
+                    <div className="font-bold text-xs">{lastFilesRef.current[activeDoc]?.name || t('scanner.pdfDocument')}</div>
                     <a
                       href={previewMap[activeDoc]}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-block px-3 py-1 rounded bg-navy-900 text-white text-[10px] font-bold"
                     >
-                      Open PDF Preview
+                      {t('scanner.openPdfPreview')}
                     </a>
                   </div>
                 ) : (
                   <img
                     src={previewMap[activeDoc]}
-                    alt={spec.label}
+                    alt={tDocType(t, spec.key)}
                     style={{ transform: `rotate(${rotationMap[activeDoc] || 0}deg)` }}
                     className="max-h-60 object-contain transition-transform"
                   />
                 )
               ) : (
                 <div className="text-slate-400 text-center">
-                  Select a photo/PDF for <strong>{spec.label}</strong> or use <strong>Upload All 6 Together</strong> above.
+                  {t('scanner.selectPrompt', { doc: tDocType(t, spec.key) })}
                 </div>
               )}
             </div>
@@ -1020,45 +1023,45 @@ export const UnifiedDocumentScannerPage: React.FC<{
               <select
                 value={activeDoc}
                 onChange={(e) => reassignActiveDocTo(e.target.value as DocTypeKey)}
-                title="Move this uploaded file to a different document slot"
+                title={t('scanner.slotMoveTitle')}
                 className="rounded-lg border border-blue-300 bg-blue-50 text-blue-900 font-bold px-2 py-1.5 text-[11px]"
               >
                 {DOC_SPECS.map((d) => (
                   <option key={d.key} value={d.key}>
-                    Slot: {d.short}
+                    {t('scanner.slotLabel', { doc: t(`enums.docShort.${d.key}`, { defaultValue: d.short }) })}
                   </option>
                 ))}
               </select>
             )}
-            <input value={naReason} onChange={(e) => setNaReason(e.target.value)} placeholder="If N/A or unavailable, enter reason..." className="flex-1 min-w-[160px] rounded-lg border border-slate-300 px-2.5 py-1.5" />
-            <button onClick={() => markNA('NOT_APPLICABLE')} className="px-2.5 py-1.5 rounded-lg bg-slate-200 font-bold">N/A</button>
-            <button onClick={() => markNA('UNAVAILABLE')} className="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 font-bold">Unavailable</button>
+            <input value={naReason} onChange={(e) => setNaReason(e.target.value)} placeholder={t('scanner.naReasonPlaceholder')} className="flex-1 min-w-[160px] rounded-lg border border-slate-300 px-2.5 py-1.5" />
+            <button onClick={() => markNA('NOT_APPLICABLE')} className="px-2.5 py-1.5 rounded-lg bg-slate-200 font-bold">{t('common.na')}</button>
+            <button onClick={() => markNA('UNAVAILABLE')} className="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 font-bold">{t('common.unavailable')}</button>
           </div>
         </div>
 
         <div className="xl:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
           <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-            <h3 className="font-extrabold text-navy-900 uppercase">Registration Number Extraction — {spec.short}</h3>
+            <h3 className="font-extrabold text-navy-900 uppercase">{t('scanner.regExtractionTitle', { doc: t(`enums.docShort.${spec.key}`, { defaultValue: spec.short }) })}</h3>
             {activeSlot.ocrState === 'CACHED' && (
-              <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">CACHE HIT (0ms OCR)</span>
+              <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">{t('scanner.cacheHit')}</span>
             )}
           </div>
 
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="rounded-lg bg-slate-50 border border-slate-200 p-2">
-              <div className="text-[9px] text-slate-500 uppercase font-bold">Upload Time</div>
+              <div className="text-[9px] text-slate-500 uppercase font-bold">{t('scanner.uploadTime')}</div>
               <div className="font-mono font-extrabold text-blue-700">
                 {activeSlot.uploadMs !== undefined ? `${activeSlot.uploadMs} ms` : '—'}
               </div>
             </div>
             <div className="rounded-lg bg-slate-50 border border-slate-200 p-2">
-              <div className="text-[9px] text-slate-500 uppercase font-bold">OCR Time</div>
+              <div className="text-[9px] text-slate-500 uppercase font-bold">{t('scanner.ocrTime')}</div>
               <div className="font-mono font-extrabold text-teal-700">
                 {activeSlot.ocrMs !== undefined ? `${Math.round(activeSlot.ocrMs)} ms` : '—'}
               </div>
             </div>
             <div className="rounded-lg bg-slate-50 border border-slate-200 p-2">
-              <div className="text-[9px] text-slate-500 uppercase font-bold">Confidence</div>
+              <div className="text-[9px] text-slate-500 uppercase font-bold">{t('common.confidence')}</div>
               <div className="font-mono font-extrabold text-navy-900">
                 {activeRecord ? `${activeRecord.confidence}%` : '—'}
               </div>
@@ -1067,7 +1070,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
 
           <div>
             <label className="font-semibold text-slate-600 block mb-1">
-              Extracted / Officer-Verified Registration Number
+              {t('scanner.extractedRegLabel')}
             </label>
             <div className="flex gap-2">
               <input
@@ -1082,11 +1085,11 @@ export const UnifiedDocumentScannerPage: React.FC<{
                 onClick={saveRegCorrection}
                 className="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold disabled:opacity-50"
               >
-                Save Fix
+                {t('scanner.saveFix')}
               </button>
             </div>
             <p className="text-[10px] text-slate-500 mt-1.5">
-              Extracts registration numbers from all vehicle docs for RC-reference cross-matching, plus mapped RC/DL fields for automatic transfer to <strong>Register New Vehicle</strong>.
+              {t('scanner.extractionNote')}
             </p>
           </div>
         </div>
@@ -1098,7 +1101,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
           <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5 space-y-4 text-xs">
             <div className="flex items-center justify-between border-b border-slate-200 pb-2">
               <h3 className="text-sm font-extrabold text-navy-900">
-                Extracted Information (Auto-Mapped for Register New Vehicle)
+                {t('scanner.extractedModalTitle')}
               </h3>
               <button
                 type="button"
@@ -1110,35 +1113,35 @@ export const UnifiedDocumentScannerPage: React.FC<{
             </div>
             <div className="grid grid-cols-2 gap-3">
               {[
-                ['RC Registration Number', scannedMap.RC?.effective_fields?.registration_number],
-                ['RC Category', scannedMap.RC?.effective_fields?.category],
-                ['RC Manufacturer (Make)', scannedMap.RC?.effective_fields?.make],
-                ['RC Model', scannedMap.RC?.effective_fields?.model],
-                ['RC Colour', scannedMap.RC?.effective_fields?.color_desc],
-                ['RC Owner Name', scannedMap.RC?.effective_fields?.owner_name],
-                ['RC Description', scannedMap.RC?.effective_fields?.description],
-                ['Number Plate Reg No.', scannedMap.NUMBER_PLATE?.effective_fields?.registration_number],
-                ['Fitness Reg No.', scannedMap.FITNESS?.effective_fields?.registration_number],
-                ['Insurance Reg No.', scannedMap.INSURANCE?.effective_fields?.registration_number],
-                ['Permit Reg No.', scannedMap.PERMIT?.effective_fields?.registration_number],
-                ['DL Holder Name (Driver)', scannedMap.DRIVING_LICENCE?.effective_fields?.holder_name],
-                ['Driving Licence No.', scannedMap.DRIVING_LICENCE?.effective_fields?.licence_number],
-                ['Driver DOB', scannedMap.DRIVING_LICENCE?.effective_fields?.date_of_birth],
-                ['Driver Address', scannedMap.DRIVING_LICENCE?.effective_fields?.address],
-                ['Licence Validity', scannedMap.DRIVING_LICENCE?.effective_fields?.validity],
-                ['Driver Contact', scannedMap.DRIVING_LICENCE?.effective_fields?.contact_number],
-                ['Insurance Policy / Expiry', scannedMap.INSURANCE?.effective_fields?.expiry_date],
-                ['Fitness Valid Upto', scannedMap.FITNESS?.effective_fields?.validity_date],
-                ['Permit Type / Valid Upto', [scannedMap.PERMIT?.effective_fields?.permit_type, scannedMap.PERMIT?.effective_fields?.validity].filter(Boolean).join(' • ')],
+                [t('scanner.extractedLabels.rcRegNo'), scannedMap.RC?.effective_fields?.registration_number],
+                [t('scanner.extractedLabels.rcCategory'), scannedMap.RC?.effective_fields?.category],
+                [t('scanner.extractedLabels.rcMake'), scannedMap.RC?.effective_fields?.make],
+                [t('scanner.extractedLabels.rcModel'), scannedMap.RC?.effective_fields?.model],
+                [t('scanner.extractedLabels.rcColour'), scannedMap.RC?.effective_fields?.color_desc],
+                [t('scanner.extractedLabels.rcOwner'), scannedMap.RC?.effective_fields?.owner_name],
+                [t('scanner.extractedLabels.rcDesc'), scannedMap.RC?.effective_fields?.description],
+                [t('scanner.extractedLabels.plateRegNo'), scannedMap.NUMBER_PLATE?.effective_fields?.registration_number],
+                [t('scanner.extractedLabels.fitnessRegNo'), scannedMap.FITNESS?.effective_fields?.registration_number],
+                [t('scanner.extractedLabels.insuranceRegNo'), scannedMap.INSURANCE?.effective_fields?.registration_number],
+                [t('scanner.extractedLabels.permitRegNo'), scannedMap.PERMIT?.effective_fields?.registration_number],
+                [t('scanner.extractedLabels.dlHolder'), scannedMap.DRIVING_LICENCE?.effective_fields?.holder_name],
+                [t('scanner.extractedLabels.dlNo'), scannedMap.DRIVING_LICENCE?.effective_fields?.licence_number],
+                [t('scanner.extractedLabels.driverDob'), scannedMap.DRIVING_LICENCE?.effective_fields?.date_of_birth],
+                [t('scanner.extractedLabels.driverAddress'), scannedMap.DRIVING_LICENCE?.effective_fields?.address],
+                [t('scanner.extractedLabels.licenceValidity'), scannedMap.DRIVING_LICENCE?.effective_fields?.validity],
+                [t('scanner.extractedLabels.driverContact'), scannedMap.DRIVING_LICENCE?.effective_fields?.contact_number],
+                [t('scanner.extractedLabels.insuranceExpiry'), scannedMap.INSURANCE?.effective_fields?.expiry_date],
+                [t('scanner.extractedLabels.fitnessValidUpto'), scannedMap.FITNESS?.effective_fields?.validity_date],
+                [t('scanner.extractedLabels.permitValidUpto'), [scannedMap.PERMIT?.effective_fields?.permit_type, scannedMap.PERMIT?.effective_fields?.validity].filter(Boolean).join(' • ')],
               ].map(([label, val]) => (
                 <div key={String(label)} className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
                   <div className="text-[10px] font-bold text-slate-500 uppercase">{label}</div>
-                  <div className="font-mono font-bold text-navy-900 mt-0.5 truncate">{val || 'NOT AVAILABLE'}</div>
+                  <div className="font-mono font-bold text-navy-900 mt-0.5 truncate">{val || t('common.notAvailable')}</div>
                 </div>
               ))}
             </div>
             <p className="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-              OCR extraction only — NOT official government database verification. Driving Licence number is never treated as a vehicle registration number. Trip Purpose, Origin, Destination, and Duration are always entered manually.
+              {t('scanner.ocrDisclaimer')}
             </p>
             <div className="flex justify-end gap-2">
               <button
@@ -1146,7 +1149,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
                 onClick={() => setShowExtractedModal(false)}
                 className="px-3 py-2 rounded-lg border border-slate-300 font-bold"
               >
-                Close
+                {t('common.close')}
               </button>
               <button
                 type="button"
@@ -1156,7 +1159,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
                 }}
                 className="px-4 py-2 rounded-lg bg-teal-700 text-white font-extrabold"
               >
-                Save &amp; Continue to Registration
+                {t('scanner.saveContinueReg')}
               </button>
             </div>
           </div>

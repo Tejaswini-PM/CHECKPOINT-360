@@ -19,7 +19,15 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'Segoe UI', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: [
+          'Inter',
+          'Noto Sans Kannada',
+          'Noto Sans Devanagari',
+          'Segoe UI',
+          'system-ui',
+          '-apple-system',
+          'sans-serif',
+        ],
         mono: ['JetBrains Mono', 'Consolas', 'ui-monospace', 'monospace'],
       },
     },

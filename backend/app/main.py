@@ -3,12 +3,13 @@ from __future__ import annotations
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Query, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from .auth import verify_ws_token
-from .config import UPLOADS_DIR
+from .config import CORS_ORIGINS, FRONTEND_DIST_DIR, UPLOADS_DIR
 from .database import Base, SessionLocal, engine
 from .migrations import run_safe_migrations
 from .models import Alert, Vehicle
@@ -80,8 +81,8 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=CORS_ORIGINS,
+    allow_credentials="*" not in CORS_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -149,3 +150,23 @@ async def ws_tracking(websocket: WebSocket, token: str | None = Query(default=No
         await manager.disconnect(websocket)
     except Exception:
         await manager.disconnect(websocket)
+
+
+# Serve built React frontend in production (single-service deployment)
+if FRONTEND_DIST_DIR.is_dir():
+    _dist_root = FRONTEND_DIST_DIR.resolve()
+    _assets_dir = _dist_root / "assets"
+    if _assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(_assets_dir)), name="frontend-assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_spa(full_path: str):
+        if full_path.startswith(("api/", "ws/", "uploads/")) or full_path in ("api", "ws", "uploads"):
+            raise HTTPException(status_code=404, detail="Not found")
+        candidate = (_dist_root / full_path).resolve()
+        if full_path and candidate.is_file() and _dist_root in candidate.parents:
+            return FileResponse(str(candidate))
+        index_file = _dist_root / "index.html"
+        if index_file.is_file():
+            return FileResponse(str(index_file))
+        raise HTTPException(status_code=404, detail="Frontend build not found")

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -17,6 +18,7 @@ import {
 import { api, formatDateTimeIST } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useTracking } from '../context/TrackingContext';
+import { tCategory, tPriority } from '../i18n/helpers';
 import type { NavPage } from '../types';
 
 interface OfficerDashboardPageProps {
@@ -40,6 +42,7 @@ export const OfficerDashboardPage: React.FC<OfficerDashboardPageProps> = ({
   onInspectVehicle,
   onSelectCheckPost,
 }) => {
+  const { t } = useTranslation();
   const { user, isAdmin } = useAuth();
   const { vehicles, checkPosts, alerts } = useTracking();
 
@@ -120,7 +123,7 @@ export const OfficerDashboardPage: React.FC<OfficerDashboardPageProps> = ({
     onSelectCheckPost?.(newCpId);
     try {
       const res = await api.selectActiveStation(newCpId);
-      setStatusMsg(`Viewing ${res.check_post_id}. Permanent assignment unchanged.`);
+      setStatusMsg(t('dashboard.viewingStationMsg', { cp: res.check_post_id }));
     } catch {}
   };
 
@@ -130,7 +133,7 @@ export const OfficerDashboardPage: React.FC<OfficerDashboardPageProps> = ({
       await api.updateCheckPostAssignment(cpId, { assigned_officer_name: editOfficerName.trim() });
       setEditingCp(null);
       api.listCheckPostAssignments().then((r) => setAssignments(r.assignments)).catch(() => {});
-      setStatusMsg(`Permanent officer assignment updated for ${cpId}.`);
+      setStatusMsg(t('dashboard.assignmentUpdatedMsg', { cp: cpId }));
     } catch {}
   };
 
@@ -188,18 +191,18 @@ export const OfficerDashboardPage: React.FC<OfficerDashboardPageProps> = ({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-sky-300">
-              Check Post Officer Portal — Field Inspection Console
+              {t('dashboard.officerConsoleTag')}
             </div>
             <h2 className="text-xl font-extrabold mt-1">
-              Welcome, {displayedOfficerName} (Demo)
+              {t('dashboard.welcomeOfficer', { name: displayedOfficerName.replace(' (Demo)', '') })}
             </h2>
             <div className="text-xs text-blue-100/90 mt-0.5 flex flex-wrap items-center gap-2">
-              <span className="font-semibold">Check Post Officer • {displayedOfficerDesignation}</span>
+              <span className="font-semibold">{t('roles.checkPostOfficer')} • {displayedOfficerDesignation}</span>
               <span>•</span>
               <span>
-                Active Station:{' '}
+                {t('dashboard.activeStation')}{' '}
                 <strong className="text-sky-200">
-                  {selectedStationId} — {activeAssignment?.display_name || activeCpObj?.name || 'Loading...'}
+                  {selectedStationId} — {activeAssignment?.display_name || activeCpObj?.name || t('common.loading')}
                 </strong>
                 {activeAssignment?.corridor_label ? ` (${activeAssignment.corridor_label})` : ''}
               </span>
@@ -211,13 +214,13 @@ export const OfficerDashboardPage: React.FC<OfficerDashboardPageProps> = ({
               onClick={() => onNavigate('fo_add_vehicle')}
               className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-xs font-bold flex items-center gap-1.5 shadow"
             >
-              <FilePlus2 className="w-4 h-4" /> Register New Vehicle
+              <FilePlus2 className="w-4 h-4" /> {t('nav.fo_add_vehicle')}
             </button>
             <button
               onClick={() => onNavigate('seizures')}
               className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-bold flex items-center gap-1.5 shadow"
             >
-              <PackageSearch className="w-4 h-4" /> Temporary Seizure &amp; Goods
+              <PackageSearch className="w-4 h-4" /> {t('nav.seizures')}
             </button>
             <button
               onClick={() => {
@@ -226,7 +229,7 @@ export const OfficerDashboardPage: React.FC<OfficerDashboardPageProps> = ({
               }}
               className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold flex items-center gap-1.5 shadow"
             >
-              <MapPin className="w-4 h-4" /> Open Live GIS Map
+              <MapPin className="w-4 h-4" /> {t('nav.tracking')}
             </button>
           </div>
         </div>
@@ -234,7 +237,7 @@ export const OfficerDashboardPage: React.FC<OfficerDashboardPageProps> = ({
         {/* Select Assigned Check Post Dropdown */}
         <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-white/15">
           <label className="text-[11px] font-bold uppercase tracking-wider text-sky-200 flex items-center gap-1.5">
-            <Shield className="w-3.5 h-3.5" /> Select Assigned Check Post
+            <Shield className="w-3.5 h-3.5" /> {t('dashboard.selectAssignedCp')}
           </label>
           <select
             value={selectedStationId}
@@ -252,7 +255,7 @@ export const OfficerDashboardPage: React.FC<OfficerDashboardPageProps> = ({
             onClick={() => onNavigate('unified_scanner')}
             className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1.5"
           >
-            <ScanLine className="w-3.5 h-3.5 text-sky-300" /> Unified Doc Verification
+            <ScanLine className="w-3.5 h-3.5 text-sky-300" /> {t('dashboard.unifiedDocBtn')}
           </button>
         </div>
 
@@ -264,19 +267,19 @@ export const OfficerDashboardPage: React.FC<OfficerDashboardPageProps> = ({
       {/* Station-Filtered Live KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white rounded-xl border border-slate-200 p-4">
-          <div className="text-[11px] font-bold text-slate-500 uppercase">Tracked Vehicles</div>
+          <div className="text-[11px] font-bold text-slate-500 uppercase">{t('dashboard.trackedVehicles')}</div>
           <div className="text-2xl font-extrabold font-mono text-navy-900 mt-1">{vehicles.length}</div>
         </div>
         <div className="bg-white rounded-xl border border-amber-200 p-4">
-          <div className="text-[11px] font-bold text-amber-700 uppercase">Near {selectedStationId}</div>
+          <div className="text-[11px] font-bold text-amber-700 uppercase">{t('dashboard.nearStation', { cp: selectedStationId })}</div>
           <div className="text-2xl font-extrabold font-mono text-amber-700 mt-1">{nearSelectedCount}</div>
         </div>
         <div className="bg-white rounded-xl border border-red-200 p-4">
-          <div className="text-[11px] font-bold text-red-700 uppercase">Suspicious &amp; Flag Raised</div>
+          <div className="text-[11px] font-bold text-red-700 uppercase">{t('dashboard.suspiciousAndFlag')}</div>
           <div className="text-2xl font-extrabold font-mono text-red-600 mt-1">{suspCount}</div>
         </div>
         <div className="bg-white rounded-xl border border-teal-200 p-4">
-          <div className="text-[11px] font-bold text-teal-700 uppercase">{selectedStationId} Inspections</div>
+          <div className="text-[11px] font-bold text-teal-700 uppercase">{t('dashboard.stationInspections', { cp: selectedStationId })}</div>
           <div className="text-2xl font-extrabold font-mono text-teal-800 mt-1">{inspections.length}</div>
         </div>
       </div>
@@ -285,10 +288,10 @@ export const OfficerDashboardPage: React.FC<OfficerDashboardPageProps> = ({
       {wfMetrics && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
           {[
-            ['Pending Doc Verification', wfMetrics.pending_doc_verifications, 'unified_scanner', 'border-blue-200 text-blue-900'],
-            ['Awaiting Registration', wfMetrics.vehicles_awaiting_registration, 'fo_add_vehicle', 'border-teal-200 text-teal-900'],
-            ['Pending Inspections', wfMetrics.pending_inspections, 'fo_inspection', 'border-amber-200 text-amber-900'],
-            ['Temp Seizure Cases', wfMetrics.temporary_seizure_cases, 'seizures', 'border-purple-200 text-purple-900'],
+            [t('dashboard.pendingDocVerification'), wfMetrics.pending_doc_verifications, 'unified_scanner', 'border-blue-200 text-blue-900'],
+            [t('dashboard.awaitingRegistration'), wfMetrics.vehicles_awaiting_registration, 'fo_add_vehicle', 'border-teal-200 text-teal-900'],
+            [t('dashboard.pendingInspections'), wfMetrics.pending_inspections, 'fo_inspection', 'border-amber-200 text-amber-900'],
+            [t('dashboard.tempSeizureCases'), wfMetrics.temporary_seizure_cases, 'seizures', 'border-purple-200 text-purple-900'],
           ].map(([lbl, val, page, cls]) => (
             <button
               key={String(lbl)}
@@ -309,19 +312,20 @@ export const OfficerDashboardPage: React.FC<OfficerDashboardPageProps> = ({
         <div className="xl:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
           <div className="flex items-center justify-between border-b border-slate-100 pb-2">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-navy-900 flex items-center gap-2">
-              <Layers className="w-4 h-4 text-blue-700" /> Shivamogga Corridors
+              <Layers className="w-4 h-4 text-blue-700" /> {t('dashboard.corridorsHeading')}
             </h3>
             <button
               type="button"
               onClick={toggleAllCorridors}
               className="px-3 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-[11px] font-extrabold"
             >
-              {allSelected ? 'Toggle All (Deselect)' : 'Toggle All (Select)'}
+              {allSelected ? t('dashboard.toggleAllDeselect') : t('dashboard.toggleAllSelect')}
             </button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
             {CORRIDOR_ITEMS.map((item) => {
               const checked = enabledCps[item.cpId] !== false;
+              const localizedCpName = t(`map.${item.cpId.replace('-', '').toLowerCase()}Name`, { defaultValue: item.label });
               return (
                 <label
                   key={item.id}
@@ -340,7 +344,7 @@ export const OfficerDashboardPage: React.FC<OfficerDashboardPageProps> = ({
                     <div className="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">
                       {item.direction}
                     </div>
-                    <div className="font-extrabold text-navy-900">{item.label}</div>
+                    <div className="font-extrabold text-navy-900">{localizedCpName}</div>
                     <div className="text-[10px] text-slate-500">{item.meta}</div>
                   </div>
                 </label>
@@ -352,7 +356,7 @@ export const OfficerDashboardPage: React.FC<OfficerDashboardPageProps> = ({
         {/* Check Post Officer Assignments */}
         <div className="xl:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-navy-900 border-b border-slate-100 pb-2 flex items-center gap-2">
-            <Users className="w-4 h-4 text-teal-700" /> Check Post Officer Assignments
+            <Users className="w-4 h-4 text-teal-700" /> {t('dashboard.assignmentsHeading')}
           </h3>
           <div className="space-y-1.5 text-xs">
             {assignments.map((a) => (
@@ -386,7 +390,7 @@ export const OfficerDashboardPage: React.FC<OfficerDashboardPageProps> = ({
                           type="button"
                           onClick={() => handleSaveAssignment(a.check_post_id)}
                           className="p-1 rounded bg-emerald-600 text-white"
-                          title="Save"
+                          title={t('common.save')}
                         >
                           <Save className="w-3.5 h-3.5" />
                         </button>
@@ -394,7 +398,7 @@ export const OfficerDashboardPage: React.FC<OfficerDashboardPageProps> = ({
                           type="button"
                           onClick={() => setEditingCp(null)}
                           className="p-1 rounded bg-slate-200 text-slate-700"
-                          title="Cancel"
+                          title={t('common.cancel')}
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -407,7 +411,7 @@ export const OfficerDashboardPage: React.FC<OfficerDashboardPageProps> = ({
                           setEditOfficerName(a.assigned_officer_name);
                         }}
                         className="p-1 rounded hover:bg-slate-200 text-slate-600"
-                        title="Edit assignment"
+                        title={t('dashboard.editAssignment')}
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
@@ -425,11 +429,11 @@ export const OfficerDashboardPage: React.FC<OfficerDashboardPageProps> = ({
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="px-4 py-2.5 bg-navy-900 text-white text-xs font-extrabold uppercase tracking-wider flex items-center gap-2">
             <MessageSquare className="w-4 h-4 text-sky-400" />
-            {selectedStationId} Supervisor Instructions ({instructions.length})
+            {t('dashboard.supervisorInstructions', { cp: selectedStationId, count: instructions.length })}
           </div>
           <div className="p-3 space-y-2 max-h-60 overflow-y-auto text-xs">
             {instructions.length === 0 ? (
-              <div className="text-slate-400 p-4 text-center">No supervisor instructions for {selectedStationId}.</div>
+              <div className="text-slate-400 p-4 text-center">{t('dashboard.noInstructions', { cp: selectedStationId })}</div>
             ) : (
               instructions.map((inst) => (
                 <div
@@ -443,22 +447,22 @@ export const OfficerDashboardPage: React.FC<OfficerDashboardPageProps> = ({
                   }`}
                 >
                   <div className="flex items-center justify-between font-bold text-navy-900">
-                    <span>{inst.check_post_id} — {inst.priority}</span>
+                    <span>{inst.check_post_id} — {tPriority(t, inst.priority)}</span>
                     <span className="font-mono text-[10px] text-slate-500">{formatDateTimeIST(inst.created_at)}</span>
                   </div>
                   <p className="mt-1 text-slate-800">{inst.message}</p>
                   <div className="mt-2 flex items-center justify-between text-[10px]">
-                    <span className="text-slate-500">From: {inst.sent_by}</span>
+                    <span className="text-slate-500">{t('common.from')}: {inst.sent_by}</span>
                     {inst.acknowledged_by ? (
                       <span className="text-emerald-700 font-bold flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3" /> Acknowledged
+                        <CheckCircle2 className="w-3 h-3" /> {t('dashboard.acknowledged')}
                       </span>
                     ) : (
                       <button
                         onClick={() => ack(inst.id)}
                         className="px-2.5 py-1 rounded bg-navy-900 text-white font-bold"
                       >
-                        Acknowledge
+                        {t('dashboard.acknowledge')}
                       </button>
                     )}
                   </div>
@@ -471,7 +475,7 @@ export const OfficerDashboardPage: React.FC<OfficerDashboardPageProps> = ({
         <div className="bg-white rounded-2xl border border-red-200 shadow-sm overflow-hidden">
           <div className="px-4 py-2.5 bg-red-600 text-white text-xs font-extrabold uppercase tracking-wider flex items-center gap-2">
             <AlertTriangle className="w-4 h-4" />
-            {selectedStationId} Local Alerts ({localAlerts.length}) &amp; Frozen Vehicles ({suspCount})
+            {t('dashboard.localAlertsHeading', { cp: selectedStationId, alerts: localAlerts.length, susp: suspCount })}
           </div>
           <div className="p-3 space-y-2 max-h-60 overflow-y-auto text-xs">
             {vehicles
@@ -483,8 +487,8 @@ export const OfficerDashboardPage: React.FC<OfficerDashboardPageProps> = ({
                   className="w-full text-left rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 p-2.5 transition"
                 >
                   <div className="flex justify-between font-extrabold text-red-900">
-                    <span>{v.id} • {v.registration_number} ({v.category})</span>
-                    <span className="text-[10px] font-mono bg-red-600 text-white px-1.5 rounded">STATIC</span>
+                    <span>{v.id} • {v.registration_number} ({tCategory(t, v.category)})</span>
+                    <span className="text-[10px] font-mono bg-red-600 text-white px-1.5 rounded">{t('dashboard.staticBadge')}</span>
                   </div>
                   <div className="text-[11px] text-red-800 mt-0.5 line-clamp-2">{v.flag_reason}</div>
                 </button>

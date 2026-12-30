@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Camera,
   CheckCircle2,
@@ -17,6 +18,7 @@ import {
 import { api, formatBytes, formatDateTimeIST } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useTracking } from '../context/TrackingContext';
+import { tEvidenceCategory, tLocationSource, tMediaType } from '../i18n/helpers';
 import type { EvidenceRecord, InspectionRecord } from '../types';
 
 function formatISTNow(date = new Date()): string {
@@ -50,6 +52,7 @@ const EVIDENCE_CATEGORIES = [
 export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library' }> = ({
   initialTab = 'upload',
 }) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { vehicles, checkPosts } = useTracking();
   const [tab, setTab] = useState<'upload' | 'library'>(initialTab);
@@ -331,7 +334,7 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
       }
 
       const res = await api.uploadEvidenceRecord(fd);
-      setMsg(`Uploaded ${res.evidence.id} (${res.evidence.file_name}) securely with geo-tag metadata.`);
+      setMsg(t('evidence.uploadedSuccess', { id: res.evidence.id, name: res.evidence.file_name }));
       setSelectedFile(null);
       if (filePreview) URL.revokeObjectURL(filePreview);
       setFilePreview(null);
@@ -351,9 +354,9 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
         <div className="flex items-center gap-2.5">
           <FolderOpen className="w-5 h-5 text-teal-700" />
           <div>
-            <h2 className="text-base font-extrabold text-navy-900">EVIDENCE MANAGEMENT</h2>
+            <h2 className="text-base font-extrabold text-navy-900">{t('evidence.title')}</h2>
             <p className="text-xs text-slate-500">
-              Photos, videos, audio recordings &amp; documents • Unique IDs (EVD-0001+) • RBAC protected &amp; access-logged.
+              {t('evidence.sub')}
             </p>
           </div>
         </div>
@@ -362,13 +365,13 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
             onClick={() => setTab('upload')}
             className={`px-3 py-1.5 rounded-lg transition ${tab === 'upload' ? 'bg-navy-900 text-white' : 'text-slate-600'}`}
           >
-            Upload / Capture
+            {t('evidence.uploadTab')}
           </button>
           <button
             onClick={() => setTab('library')}
             className={`px-3 py-1.5 rounded-lg transition ${tab === 'library' ? 'bg-navy-900 text-white' : 'text-slate-600'}`}
           >
-            Evidence Archive ({items.length})
+            {t('evidence.archiveTab', { count: items.length })}
           </button>
         </div>
       </div>
@@ -388,11 +391,11 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
         <form onSubmit={handleUpload} className="grid grid-cols-1 xl:grid-cols-12 gap-4 text-xs">
           <div className="xl:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-navy-900 border-b border-slate-200 pb-1.5">
-              1. Capture or Select Media
+              {t('evidence.sec1Media')}
             </h3>
             <div className="flex flex-wrap gap-2">
               <label className="px-3 py-2 rounded-xl bg-navy-900 hover:bg-blue-700 text-white font-bold flex items-center gap-1.5 cursor-pointer">
-                <Upload className="w-4 h-4" /> Choose File
+                <Upload className="w-4 h-4" /> {t('common.chooseFile')}
                 <input
                   type="file"
                   accept=".jpg,.jpeg,.png,.webp,.mp4,.webm,.mov,.mp3,.wav,.m4a,.pdf,.doc,.docx"
@@ -410,7 +413,7 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
                   camOn ? 'bg-red-600 text-white' : 'bg-teal-700 text-white'
                 }`}
               >
-                <Camera className="w-4 h-4" /> {camOn ? 'Close Camera' : 'Capture Photo'}
+                <Camera className="w-4 h-4" /> {camOn ? t('common.closeCamera') : t('evidence.capturePhoto')}
               </button>
               <button
                 type="button"
@@ -420,7 +423,7 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
                 }`}
               >
                 {recAudio ? <Square className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-                {recAudio ? 'Stop Recording' : 'Record Audio'}
+                {recAudio ? t('evidence.stopRecording') : t('evidence.recordAudio')}
               </button>
             </div>
 
@@ -432,7 +435,7 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
                   onClick={snapPhoto}
                   className="px-4 py-1.5 rounded-lg bg-emerald-600 text-white font-bold"
                 >
-                  Take Snapshot
+                  {t('evidence.takeSnapshot')}
                 </button>
               </div>
             )}
@@ -461,9 +464,9 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
                 </div>
               ) : (
                 <div className="text-slate-500 space-y-1">
-                  <div className="font-bold text-slate-700">No file selected yet</div>
+                  <div className="font-bold text-slate-700">{t('evidence.noFileSelected')}</div>
                   <div className="text-[11px]">
-                    JPG, JPEG, PNG, WEBP • MP4, WEBM, MOV • MP3, WAV, M4A • PDF, DOC, DOCX (max 50 MB)
+                    {t('evidence.fileHint')}
                   </div>
                 </div>
               )}
@@ -472,29 +475,29 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
 
           <div className="xl:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-navy-900 border-b border-slate-200 pb-1.5">
-              2. Metadata &amp; Record Links
+              {t('evidence.sec2Metadata')}
             </h3>
             <div>
-              <label className="font-semibold text-slate-600 block mb-1">Evidence Category</label>
+              <label className="font-semibold text-slate-600 block mb-1">{t('evidence.evidenceCategory')}</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-semibold"
               >
                 {EVIDENCE_CATEGORIES.map((c) => (
-                  <option key={c} value={c}>{c}</option>
+                  <option key={c} value={c}>{tEvidenceCategory(t, c)}</option>
                 ))}
               </select>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Vehicle ID</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('evidence.vehicleId')}</label>
                 <select
                   value={vehicleId}
                   onChange={(e) => setVehicleId(e.target.value)}
                   className="w-full rounded-lg border border-slate-300 bg-white px-2 py-2"
                 >
-                  <option value="">— Optional —</option>
+                  <option value="">— {t('common.optional')} —</option>
                   {vehicles.map((v) => (
                     <option key={v.id} value={v.id}>
                       {v.id} ({v.registration_number})
@@ -503,13 +506,13 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
                 </select>
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Inspection ID</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('evidence.inspectionId')}</label>
                 <select
                   value={inspectionId}
                   onChange={(e) => setInspectionId(e.target.value)}
                   className="w-full rounded-lg border border-slate-300 bg-white px-2 py-2"
                 >
-                  <option value="">— Optional —</option>
+                  <option value="">— {t('common.optional')} —</option>
                   {inspections.map((ins) => (
                     <option key={ins.id} value={ins.id}>
                       {ins.id} ({ins.vehicle_id})
@@ -518,7 +521,7 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
                 </select>
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Check Post</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('common.checkPost')}</label>
                 <select
                   value={checkPostId}
                   onChange={(e) => setCheckPostId(e.target.value)}
@@ -531,12 +534,12 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
               </div>
             </div>
             <div>
-              <label className="font-semibold text-slate-600 block mb-1">Description</label>
+              <label className="font-semibold text-slate-600 block mb-1">{t('common.description')}</label>
               <textarea
                 rows={2}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Describe what this evidence captures..."
+                placeholder={t('evidence.descPlaceholder')}
                 className="w-full rounded-lg border border-slate-300 px-2.5 py-2"
               />
             </div>
@@ -544,7 +547,7 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
             <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-blue-900">Geo-Tag &amp; Device Coordinates</span>
+                  <span className="font-bold text-blue-900">{t('evidence.geoTagTitle')}</span>
                   <span
                     className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                       gpsStatus === 'locked'
@@ -557,12 +560,12 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
                     }`}
                   >
                     {gpsStatus === 'locked'
-                      ? `GPS Locked${gpsAccuracy !== null ? ` (±${gpsAccuracy}m)` : ''}`
+                      ? `${t('evidence.gpsLocked')}${gpsAccuracy !== null ? ` (±${gpsAccuracy}m)` : ''}`
                       : gpsStatus === 'fetching'
-                      ? 'Fetching GPS...'
+                      ? t('evidence.gpsFetching')
                       : gpsStatus === 'unavailable'
-                      ? 'GPS Unavailable'
-                      : 'GPS Idle'}
+                      ? t('evidence.gpsUnavailable')
+                      : t('evidence.gpsIdle')}
                   </span>
                 </div>
                 <button
@@ -570,7 +573,7 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
                   onClick={() => getBrowserGps(false)}
                   className="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-100 border border-blue-300 text-blue-700 font-bold text-[11px] flex items-center gap-1 transition"
                 >
-                  <RefreshCw className={`w-3 h-3 ${gpsStatus === 'fetching' ? 'animate-spin' : ''}`} /> Refresh GPS
+                  <RefreshCw className={`w-3 h-3 ${gpsStatus === 'fetching' ? 'animate-spin' : ''}`} /> {t('evidence.refreshGps')}
                 </button>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -582,7 +585,7 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
                       setLocSource('OFFICER_VERIFIED');
                     }
                   }}
-                  placeholder="Latitude (e.g. 13.929900)"
+                  placeholder={`${t('common.latitude')} (13.929900)`}
                   className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-mono"
                 />
                 <input
@@ -593,19 +596,19 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
                       setLocSource('OFFICER_VERIFIED');
                     }
                   }}
-                  placeholder="Longitude (e.g. 75.568100)"
+                  placeholder={`${t('common.longitude')} (75.568100)`}
                   className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-mono"
                 />
                 <select value={locSource} onChange={(e) => setLocSource(e.target.value as typeof locSource)} className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] font-semibold">
-                  <option value="UNAVAILABLE">Unavailable</option>
-                  <option value="DEVICE_REPORTED">Device-Reported</option>
-                  <option value="OFFICER_VERIFIED">Officer-Verified</option>
+                  <option value="UNAVAILABLE">{tLocationSource(t, 'UNAVAILABLE')}</option>
+                  <option value="DEVICE_REPORTED">{tLocationSource(t, 'DEVICE_REPORTED')}</option>
+                  <option value="OFFICER_VERIFIED">{tLocationSource(t, 'OFFICER_VERIFIED')}</option>
                 </select>
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-blue-900/90 font-medium">
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="w-3 h-3 text-teal-700" />
-                  Departure Checkpoint: <strong>{departureCheckpointName}</strong>
+                  {t('evidence.departureCheckpoint')} <strong>{departureCheckpointName}</strong>
                 </span>
                 {captureTimestamp && (
                   <span className="inline-flex items-center gap-1 font-mono">
@@ -615,7 +618,7 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
                 )}
               </div>
               <p className="text-[10px] text-blue-800/80 italic">
-                Camera snapshots automatically stamp the geo-tag footer as a JPEG. Manual coordinates remain editable if GPS is unavailable.
+                {t('evidence.geoTagNote')}
               </p>
             </div>
 
@@ -624,7 +627,7 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
               disabled={busy || !selectedFile}
               className="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold disabled:opacity-50"
             >
-              {busy ? 'Uploading Evidence...' : 'Store Evidence Securely'}
+              {busy ? t('evidence.uploading') : t('evidence.storeEvidence')}
             </button>
           </div>
         </form>
@@ -638,18 +641,18 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
               onChange={(e) => setFilterMedia(e.target.value)}
               className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold"
             >
-              <option value="ALL">All Media Types</option>
-              <option value="image">Images</option>
-              <option value="video">Videos</option>
-              <option value="audio">Audio</option>
-              <option value="document">Documents</option>
+              <option value="ALL">{t('evidence.allMediaTypes')}</option>
+              <option value="image">{t('evidence.images')}</option>
+              <option value="video">{t('evidence.videos')}</option>
+              <option value="audio">{t('evidence.audio')}</option>
+              <option value="document">{t('evidence.documents')}</option>
             </select>
             <select
               value={filterVehicle}
               onChange={(e) => setFilterVehicle(e.target.value)}
               className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold"
             >
-              <option value="ALL">All Vehicles</option>
+              <option value="ALL">{t('inspection.allVehicles')}</option>
               {vehicles.map((v) => (
                 <option key={v.id} value={v.id}>{v.id} • {v.registration_number}</option>
               ))}
@@ -658,7 +661,7 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
 
           {items.length === 0 ? (
             <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-xs text-slate-400">
-              No evidence records uploaded yet.
+              {t('evidence.noEvidence')}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -671,7 +674,7 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
                       {ev.media_type === 'video' && <Film className="w-3 h-3" />}
                       {ev.media_type === 'audio' && <Volume2 className="w-3 h-3" />}
                       {ev.media_type === 'document' && <FileText className="w-3 h-3" />}
-                      {ev.media_type}
+                      {tMediaType(t, ev.media_type)}
                     </span>
                   </div>
                   <div className="p-3 bg-slate-50 flex items-center justify-center min-h-[130px]">
@@ -686,24 +689,24 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
                     )}
                     {ev.media_type === 'document' && (
                       <a href={ev.storage_url} target="_blank" rel="noreferrer" className="px-3 py-2 rounded-lg bg-blue-600 text-white font-bold text-xs">
-                        Open {ev.file_name}
+                        {t('common.view')} {ev.file_name}
                       </a>
                     )}
                   </div>
                   <div className="p-3.5 text-xs space-y-1 flex-1">
-                    <div className="font-bold text-navy-900">{ev.category}</div>
+                    <div className="font-bold text-navy-900">{tEvidenceCategory(t, ev.category)}</div>
                     <div className="text-[11px] text-slate-600 truncate">{ev.file_name} ({formatBytes(ev.file_size_bytes)})</div>
                     {ev.description && <p className="text-[11px] text-slate-700">{ev.description}</p>}
                     <div className="text-[10px] text-slate-500 pt-1 space-y-0.5">
-                      <div>Vehicle: <strong>{ev.vehicle_id || '—'}</strong> • Inspection: <strong>{ev.inspection_id || '—'}</strong></div>
-                      <div>Check Post: <strong>{ev.departure_checkpoint || ev.check_post_id || '—'}</strong> • By: {ev.uploaded_by}</div>
+                      <div>{t('common.vehicle')}: <strong>{ev.vehicle_id || '—'}</strong> • {t('evidence.inspectionId')}: <strong>{ev.inspection_id || '—'}</strong></div>
+                      <div>{t('common.checkPost')}: <strong>{ev.departure_checkpoint || ev.check_post_id || '—'}</strong> • {t('common.by')}: {ev.uploaded_by}</div>
                       {(ev.latitude ?? ev.device_lat) !== null && (ev.longitude ?? ev.device_lon) !== null && (
                         <div className="font-mono text-teal-800 font-semibold">
-                          GPS: {(ev.latitude ?? ev.device_lat)?.toFixed(6)}, {(ev.longitude ?? ev.device_lon)?.toFixed(6)}
+                          {t('topbar.gpsLabel')}: {(ev.latitude ?? ev.device_lat)?.toFixed(6)}, {(ev.longitude ?? ev.device_lon)?.toFixed(6)}
                           {ev.gps_accuracy != null ? ` (±${ev.gps_accuracy}m)` : ''}
                         </div>
                       )}
-                      <div>Location Source: <strong className={ev.location_source === 'OFFICER_VERIFIED' ? 'text-emerald-700' : 'text-amber-700'}>{ev.location_source}</strong></div>
+                      <div>{t('evidence.locationSource')} <strong className={ev.location_source === 'OFFICER_VERIFIED' ? 'text-emerald-700' : 'text-amber-700'}>{tLocationSource(t, ev.location_source)}</strong></div>
                       <div className="font-mono">{ev.capture_timestamp || formatDateTimeIST(ev.created_at)}</div>
                     </div>
                   </div>

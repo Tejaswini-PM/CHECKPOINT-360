@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
   ClipboardCheck,
@@ -34,6 +35,7 @@ export const LinkedCaseBadges: React.FC<LinkedCaseBadgesProps> = ({
   onClickFlags,
   onClickInspections,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-wrap gap-1.5 text-[10px] font-bold">
       <button
@@ -41,7 +43,7 @@ export const LinkedCaseBadges: React.FC<LinkedCaseBadgesProps> = ({
         onClick={onClickDocs}
         className="px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 flex items-center gap-1 hover:bg-blue-100"
       >
-        <FileCheck2 className="w-3 h-3" /> {counts.documents_uploaded} Documents Uploaded
+        <FileCheck2 className="w-3 h-3" /> {t('inspection.docsUploaded', { count: counts.documents_uploaded })}
       </button>
       {counts.documents_missing > 0 && (
         <button
@@ -49,7 +51,7 @@ export const LinkedCaseBadges: React.FC<LinkedCaseBadgesProps> = ({
           onClick={onClickDocs}
           className="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-800 flex items-center gap-1 hover:bg-amber-100"
         >
-          <FileWarning className="w-3 h-3" /> {counts.documents_missing} Documents Missing
+          <FileWarning className="w-3 h-3" /> {t('inspection.docsMissing', { count: counts.documents_missing })}
         </button>
       )}
       <button
@@ -57,7 +59,7 @@ export const LinkedCaseBadges: React.FC<LinkedCaseBadgesProps> = ({
         onClick={onClickRemarks}
         className="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-300 text-slate-700 flex items-center gap-1 hover:bg-slate-200"
       >
-        <MessageSquare className="w-3 h-3" /> {counts.officer_remarks} Officer Remark{counts.officer_remarks === 1 ? '' : 's'}
+        <MessageSquare className="w-3 h-3" /> {t('inspection.officerRemarksCount', { count: counts.officer_remarks })}
       </button>
       {counts.goods_flags > 0 && (
         <button
@@ -65,7 +67,7 @@ export const LinkedCaseBadges: React.FC<LinkedCaseBadgesProps> = ({
           onClick={onClickFlags}
           className="px-2.5 py-1 rounded-full bg-red-50 border border-red-300 text-red-800 flex items-center gap-1 hover:bg-red-100"
         >
-          <AlertTriangle className="w-3 h-3" /> {counts.goods_flags} Goods Inspection Flag{counts.goods_flags === 1 ? '' : 's'}
+          <AlertTriangle className="w-3 h-3" /> {t('inspection.goodsFlagsCount', { count: counts.goods_flags })}
         </button>
       )}
       {counts.supervisor_review_pending > 0 && (
@@ -74,7 +76,7 @@ export const LinkedCaseBadges: React.FC<LinkedCaseBadgesProps> = ({
           onClick={onClickFlags}
           className="px-2.5 py-1 rounded-full bg-purple-50 border border-purple-300 text-purple-800 flex items-center gap-1 hover:bg-purple-100"
         >
-          <ShieldAlert className="w-3 h-3" /> Supervisor Review Pending ({counts.supervisor_review_pending})
+          <ShieldAlert className="w-3 h-3" /> {t('inspection.supervisorReviewPending', { count: counts.supervisor_review_pending })}
         </button>
       )}
       {counts.inspections_count !== undefined && (
@@ -83,7 +85,7 @@ export const LinkedCaseBadges: React.FC<LinkedCaseBadgesProps> = ({
           onClick={onClickInspections}
           className="px-2.5 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 flex items-center gap-1 hover:bg-teal-100"
         >
-          <ClipboardCheck className="w-3 h-3" /> {counts.inspections_count} Inspection{counts.inspections_count === 1 ? '' : 's'}
+          <ClipboardCheck className="w-3 h-3" /> {t('inspection.inspectionsCount', { count: counts.inspections_count })}
         </button>
       )}
     </div>

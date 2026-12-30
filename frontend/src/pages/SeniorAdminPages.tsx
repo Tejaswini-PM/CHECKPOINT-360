@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Bell, Lock, MessageSquare, ShieldAlert, UserCog } from 'lucide-react';
 import { api, formatDateTimeIST } from '../api/client';
 import { useTracking } from '../context/TrackingContext';
+import { tPriority, tRole } from '../i18n/helpers';
 import type { User } from '../types';
 
 export const UserManagementPage: React.FC = () => {
+  const { t } = useTranslation();
   const [users, setUsers] = useState<User[]>([]);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -22,7 +25,7 @@ export const UserManagementPage: React.FC = () => {
     setMsg(''); setError('');
     try {
       const res = await api.createUser({ username, password, full_name: fullName, designation: role === 'admin' ? 'District Senior Officer' : 'Check Post Officer', station, role });
-      setMsg(`Created account ${res.user.username} (${res.user.role_display})`);
+      setMsg(t('admin.accountCreatedMsg', { username: res.user.username, role: tRole(t, res.user.role) }));
       setUsername(''); setPassword(''); setFullName('');
       load();
     } catch (err) {
@@ -34,34 +37,34 @@ export const UserManagementPage: React.FC = () => {
     <div className="h-full overflow-y-auto p-4 lg:p-5 space-y-4 text-xs">
       <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center gap-2.5">
         <UserCog className="w-5 h-5 text-blue-700" />
-        <h2 className="text-base font-extrabold text-navy-900">Administrative User Management</h2>
+        <h2 className="text-base font-extrabold text-navy-900">{t('admin.userMgmtTitle')}</h2>
       </div>
       {msg && <div className="rounded-xl bg-emerald-50 border border-emerald-300 px-4 py-2 font-bold text-emerald-900">{msg}</div>}
       {error && <div className="rounded-xl bg-red-50 border border-red-300 px-4 py-2 font-bold text-red-800">{error}</div>}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <form onSubmit={create} className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
-          <h3 className="font-extrabold uppercase text-navy-900">Create Officer Account</h3>
-          <input required value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Username" className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-          <input required type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (min 6 chars)" className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-          <input required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Full Name" className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-          <input value={station} onChange={(e) => setStation(e.target.value)} placeholder="Station" className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+          <h3 className="font-extrabold uppercase text-navy-900">{t('admin.createAccount')}</h3>
+          <input required value={username} onChange={(e) => setUsername(e.target.value)} placeholder={t('login.username')} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+          <input required type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t('admin.passwordMinPlaceholder')} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+          <input required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder={t('admin.fullName')} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+          <input value={station} onChange={(e) => setStation(e.target.value)} placeholder={t('admin.station')} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
           <select value={role} onChange={(e) => setRole(e.target.value as 'officer' | 'admin')} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-bold">
-            <option value="officer">Check Post Officer</option>
-            <option value="admin">District Senior Officer</option>
+            <option value="officer">{t('roles.checkPostOfficer')}</option>
+            <option value="admin">{t('roles.districtSeniorOfficer')}</option>
           </select>
-          <button type="submit" className="w-full py-2 rounded-xl bg-navy-900 text-white font-bold">Create Account</button>
+          <button type="submit" className="w-full py-2 rounded-xl bg-navy-900 text-white font-bold">{t('admin.createAccountBtn')}</button>
         </form>
         <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 overflow-hidden">
           <table className="w-full text-left">
             <thead className="bg-slate-50 border-b text-[10px] uppercase text-slate-500">
-              <tr><th className="px-4 py-2.5">Username</th><th className="px-4 py-2.5">Name</th><th className="px-4 py-2.5">Role</th><th className="px-4 py-2.5">Station</th></tr>
+              <tr><th className="px-4 py-2.5">{t('login.username')}</th><th className="px-4 py-2.5">{t('admin.fullName')}</th><th className="px-4 py-2.5">{t('common.role')}</th><th className="px-4 py-2.5">{t('admin.station')}</th></tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {users.map((u) => (
                 <tr key={u.id}>
                   <td className="px-4 py-2.5 font-mono font-bold text-blue-700">{u.username}</td>
                   <td className="px-4 py-2.5 font-semibold text-navy-900">{u.full_name}</td>
-                  <td className="px-4 py-2.5 font-bold">{u.role_display}</td>
+                  <td className="px-4 py-2.5 font-bold">{tRole(t, u.role)}</td>
                   <td className="px-4 py-2.5 text-slate-600">{u.station}</td>
                 </tr>
               ))}
@@ -74,6 +77,7 @@ export const UserManagementPage: React.FC = () => {
 };
 
 export const AuditLogsPage: React.FC = () => {
+  const { t } = useTranslation();
   const [logs, setLogs] = useState<Record<string, any>[]>([]);
   const [access, setAccess] = useState<Record<string, any>[]>([]);
   useEffect(() => {
@@ -84,10 +88,10 @@ export const AuditLogsPage: React.FC = () => {
     <div className="h-full overflow-y-auto p-4 lg:p-5 space-y-4 text-xs">
       <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center gap-2.5">
         <Lock className="w-5 h-5 text-navy-900" />
-        <h2 className="text-base font-extrabold text-navy-900">System Audit Trail &amp; Evidence Access History</h2>
+        <h2 className="text-base font-extrabold text-navy-900">{t('admin.auditTitle')}</h2>
       </div>
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-        <div className="px-4 py-2.5 bg-navy-900 text-white font-bold uppercase">Audit Logs ({logs.length})</div>
+        <div className="px-4 py-2.5 bg-navy-900 text-white font-bold uppercase">{t('admin.auditLogs', { count: logs.length })}</div>
         <div className="max-h-80 overflow-y-auto">
           <table className="w-full text-left">
             <tbody className="divide-y divide-slate-100">
@@ -105,7 +109,7 @@ export const AuditLogsPage: React.FC = () => {
         </div>
       </div>
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-        <div className="px-4 py-2.5 bg-teal-900 text-white font-bold uppercase">Evidence Access History ({access.length})</div>
+        <div className="px-4 py-2.5 bg-teal-900 text-white font-bold uppercase">{t('admin.evidenceAccessHistory', { count: access.length })}</div>
         <div className="max-h-60 overflow-y-auto">
           <table className="w-full text-left">
             <tbody className="divide-y divide-slate-100">
@@ -127,22 +131,23 @@ export const AuditLogsPage: React.FC = () => {
 };
 
 export const DiscrepanciesPage: React.FC = () => {
+  const { t } = useTranslation();
   const [rows, setRows] = useState<Record<string, any>[]>([]);
   useEffect(() => { api.listDiscrepancies().then((r) => setRows(r.discrepancies)).catch(() => {}); }, []);
   return (
     <div className="h-full overflow-y-auto p-4 lg:p-5 space-y-4 text-xs">
       <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center gap-2.5">
         <ShieldAlert className="w-5 h-5 text-red-600" />
-        <h2 className="text-base font-extrabold text-navy-900">Document Discrepancies &amp; Missing Docs ({rows.length})</h2>
+        <h2 className="text-base font-extrabold text-navy-900">{t('admin.discrepanciesTitle', { count: rows.length })}</h2>
       </div>
       {rows.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-400">No document discrepancies recorded yet.</div>
+        <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-400">{t('admin.noDiscrepancies')}</div>
       ) : (
         <div className="space-y-2.5">
           {rows.map((r) => (
             <div key={r.id} className={`rounded-2xl border p-4 bg-white ${r.overall_status === 'INCONSISTENT' ? 'border-red-300' : 'border-amber-300'}`}>
               <div className="flex justify-between font-extrabold text-navy-900">
-                <span>{r.inspection_id || r.vehicle_id || `Verification #${r.id}`}</span>
+                <span>{r.inspection_id || r.vehicle_id || `#${r.id}`}</span>
                 <span className={r.overall_status === 'INCONSISTENT' ? 'text-red-600' : 'text-amber-700'}>{r.overall_status}</span>
               </div>
               <div className="mt-2 space-y-1">
@@ -159,6 +164,7 @@ export const DiscrepanciesPage: React.FC = () => {
 };
 
 export const OfficerDeploymentPage: React.FC = () => {
+  const { t } = useTranslation();
   const { checkPosts } = useTracking();
   const [instructions, setInstructions] = useState<Record<string, any>[]>([]);
   const [cpId, setCpId] = useState('CP-01');
@@ -173,7 +179,7 @@ export const OfficerDeploymentPage: React.FC = () => {
     e.preventDefault();
     await api.sendInstruction({ check_post_id: cpId, priority, message });
     setMessage('');
-    setMsg(`Instruction dispatched to ${cpId}.`);
+    setMsg(t('admin.instructionSent', { cp: cpId }));
     load();
   };
 
@@ -181,25 +187,25 @@ export const OfficerDeploymentPage: React.FC = () => {
     <div className="h-full overflow-y-auto p-4 lg:p-5 space-y-4 text-xs">
       <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center gap-2.5">
         <MessageSquare className="w-5 h-5 text-blue-700" />
-        <h2 className="text-base font-extrabold text-navy-900">Officer Deployment &amp; Supervisor Instructions</h2>
+        <h2 className="text-base font-extrabold text-navy-900">{t('admin.deploymentTitle')}</h2>
       </div>
       {msg && <div className="rounded-xl bg-emerald-50 border border-emerald-300 px-4 py-2 font-bold text-emerald-900">{msg}</div>}
       <form onSubmit={send} className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap gap-2 items-center">
         <select value={cpId} onChange={(e) => setCpId(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-bold">
-          {checkPosts.map((c) => <option key={c.id} value={c.id}>{c.id} — {c.officer?.name || 'Unassigned'}</option>)}
+          {checkPosts.map((c) => <option key={c.id} value={c.id}>{c.id} — {c.officer?.name || t('common.unassigned')}</option>)}
         </select>
         <select value={priority} onChange={(e) => setPriority(e.target.value as any)} className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-bold">
-          <option value="NORMAL">Normal</option><option value="HIGH">High</option><option value="URGENT">Urgent</option>
+          <option value="NORMAL">{tPriority(t, 'NORMAL')}</option><option value="HIGH">{tPriority(t, 'HIGH')}</option><option value="URGENT">{tPriority(t, 'URGENT')}</option>
         </select>
-        <input required value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Type instruction for check-post officer..." className="flex-1 min-w-[240px] rounded-lg border border-slate-300 px-3 py-2" />
-        <button type="submit" className="px-4 py-2 rounded-lg bg-navy-900 text-white font-bold">Send Instruction</button>
+        <input required value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t('admin.instructionPlaceholder')} className="flex-1 min-w-[240px] rounded-lg border border-slate-300 px-3 py-2" />
+        <button type="submit" className="px-4 py-2 rounded-lg bg-navy-900 text-white font-bold">{t('admin.sendInstruction')}</button>
       </form>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {instructions.map((i) => (
           <div key={i.id} className="bg-white rounded-xl border border-slate-200 p-3.5 space-y-1">
-            <div className="flex justify-between font-bold text-navy-900"><span>{i.check_post_id} ({i.priority})</span><span className="font-mono text-[10px] text-slate-400">{formatDateTimeIST(i.created_at)}</span></div>
+            <div className="flex justify-between font-bold text-navy-900"><span>{i.check_post_id} ({tPriority(t, i.priority)})</span><span className="font-mono text-[10px] text-slate-400">{formatDateTimeIST(i.created_at)}</span></div>
             <p className="text-slate-700">{i.message}</p>
-            <div className="text-[10px] text-slate-500">{i.acknowledged_by ? `Acknowledged by ${i.acknowledged_by}` : 'Awaiting acknowledgement'}</div>
+            <div className="text-[10px] text-slate-500">{i.acknowledged_by ? `${t('dashboard.acknowledged')} (${i.acknowledged_by})` : t('admin.awaitingAck')}</div>
           </div>
         ))}
       </div>
@@ -217,6 +223,7 @@ import { useAuth } from '../context/AuthContext';
 export const NotificationsPage: React.FC<{ onOpenEntity?: (entityType: string, entityId: string) => void }> = ({
   onOpenEntity,
 }) => {
+  const { t } = useTranslation();
   const { isAdmin } = useAuth();
   const [items, setItems] = useState<Record<string, any>[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -360,12 +367,10 @@ export const NotificationsPage: React.FC<{ onOpenEntity?: (entityType: string, e
           <Bell className="w-5 h-5 text-amber-600" />
           <div>
             <h2 className="text-base font-extrabold text-navy-900">
-              Notifications &amp; Background Web Push ({unreadCount} unread)
+              {t('admin.notificationsTitle', { count: unreadCount })}
             </h2>
             <p className="text-[11px] text-slate-500">
-              {isAdmin
-                ? 'District Senior Officer (SP Ananya Deshmukh, IPS) — receives alerts from all 7 check posts.'
-                : 'Check Post Officer — receives assigned station alerts & district-wide critical alerts.'}
+              {isAdmin ? t('admin.notifAdminSub') : t('admin.notifOfficerSub')}
             </p>
           </div>
         </div>
@@ -376,7 +381,7 @@ export const NotificationsPage: React.FC<{ onOpenEntity?: (entityType: string, e
               onClick={handleMarkAllRead}
               className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold"
             >
-              Mark All as Read
+              {t('topbar.markAllRead')}
             </button>
           )}
           <select
@@ -384,7 +389,7 @@ export const NotificationsPage: React.FC<{ onOpenEntity?: (entityType: string, e
             onChange={(e) => setFilterCp(e.target.value)}
             className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold"
           >
-            <option value="ALL">All Check Posts</option>
+            <option value="ALL">{t('common.allCheckPosts')}</option>
             {['CP-01', 'CP-02', 'CP-03', 'CP-04', 'CP-05', 'CP-06', 'CP-07'].map((cp) => (
               <option key={cp} value={cp}>{cp}</option>
             ))}
@@ -397,13 +402,13 @@ export const NotificationsPage: React.FC<{ onOpenEntity?: (entityType: string, e
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`px-2.5 py-1 rounded-full border font-bold text-[10px] ${localState.permission === 'granted' ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : localState.permission === 'denied' ? 'bg-red-100 text-red-800 border-red-300' : 'bg-amber-100 text-amber-800 border-amber-300'}`}>
-              Permission: {localState.permission}
+              {t('admin.permission')} {localState.permission}
             </span>
             <span className={`px-2.5 py-1 rounded-full border font-bold text-[10px] ${localState.deviceStatus === 'SUBSCRIBED' ? 'bg-blue-100 text-blue-800 border-blue-300' : localState.deviceStatus === 'EXPIRED' || localState.deviceStatus === 'REGISTRATION FAILED' ? 'bg-red-100 text-red-800 border-red-300' : 'bg-amber-100 text-amber-800 border-amber-300'}`}>
-              This Device: {localState.deviceStatus}
+              {t('admin.thisDevice')} {localState.deviceStatus}
             </span>
             <span className="px-2.5 py-1 rounded-full border bg-slate-50 border-slate-200 font-bold text-[10px] text-slate-700">
-              My Active Devices: {pushStatus?.my_active_devices ?? 0} • VAPID: {pushStatus?.configured ? 'Configured' : 'Missing'}
+              {t('admin.myActiveDevices')} {pushStatus?.my_active_devices ?? 0} • VAPID: {pushStatus?.configured ? t('admin.configured') : t('common.missing')}
             </span>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -414,7 +419,7 @@ export const NotificationsPage: React.FC<{ onOpenEntity?: (entityType: string, e
                 onClick={handleEnablePush}
                 className="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-blue-700 text-white font-bold disabled:opacity-50"
               >
-                Enable Notifications
+                {t('topbar.enableNotifications')}
               </button>
             ) : (
               <button
@@ -423,7 +428,7 @@ export const NotificationsPage: React.FC<{ onOpenEntity?: (entityType: string, e
                 onClick={handleDisablePush}
                 className="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold"
               >
-                Disable on This Device
+                {t('admin.disableDevice')}
               </button>
             )}
             <button
@@ -432,7 +437,7 @@ export const NotificationsPage: React.FC<{ onOpenEntity?: (entityType: string, e
               onClick={handleTestPush}
               className="px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold disabled:opacity-50"
             >
-              Send Test Notification
+              {t('admin.sendTestNotif')}
             </button>
             <button
               type="button"
@@ -440,14 +445,14 @@ export const NotificationsPage: React.FC<{ onOpenEntity?: (entityType: string, e
               onClick={handleTestCritical}
               className="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold disabled:opacity-50"
             >
-              Test Critical Alert
+              {t('admin.testCriticalAlert')}
             </button>
           </div>
         </div>
         {msg && <div className="rounded-lg bg-emerald-50 border border-emerald-300 px-3 py-2 text-emerald-900 font-semibold">{msg}</div>}
         {error && <div className="rounded-lg bg-red-50 border border-red-300 px-3 py-2 text-red-800 font-semibold">{error}</div>}
         <p className="text-[10px] text-slate-500 leading-relaxed">
-          <strong>Why notifications are needed:</strong> Officers receive real-time suspicious vehicle, SOS, temporary seizure, goods/cash flag, and document mismatch alerts even while viewing another tab or when CHECKPOINT 360 is closed. Powered by standard Web Push API + Service Worker (<code>/sw.js</code> &amp; <code>/service-worker.js</code>) + VAPID keys. <strong>Limitations:</strong> Delivery depends on browser/OS push support, granted permission, internet connectivity, and HTTPS in production.
+          <strong>{t('topbar.pushPromptStrong')}</strong> {t('topbar.pushPromptBody')}
         </p>
       </div>
 
@@ -455,7 +460,7 @@ export const NotificationsPage: React.FC<{ onOpenEntity?: (entityType: string, e
       <div className="space-y-2">
         {items.length === 0 ? (
           <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-400">
-            No notifications yet for this filter.
+            {t('admin.noNotifsFilter')}
           </div>
         ) : (
           items.map((n) => (
@@ -477,14 +482,14 @@ export const NotificationsPage: React.FC<{ onOpenEntity?: (entityType: string, e
                     {n.check_post_id}
                   </span>
                   <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${n.priority === 'CRITICAL' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}`}>
-                    {n.priority || n.severity}
+                    {tPriority(t, n.priority || n.severity)}
                   </span>
                 </div>
                 <span className="font-mono text-[10px] text-slate-400">{formatDateTimeIST(n.created_at)}</span>
               </div>
               <p className="text-slate-700 whitespace-pre-line">{n.message}</p>
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[10px]">
-                <span className="text-slate-400">Event: {n.event_id} • By: {n.created_by}</span>
+                <span className="text-slate-400">{n.event_id} • {t('common.by')}: {n.created_by}</span>
                 <div className="flex gap-2">
                   {onOpenEntity && n.entity_id && (
                     <button
@@ -492,7 +497,7 @@ export const NotificationsPage: React.FC<{ onOpenEntity?: (entityType: string, e
                       onClick={() => onOpenEntity(n.entity_type, n.entity_id)}
                       className="px-2 py-0.5 rounded bg-navy-900 text-white font-bold"
                     >
-                      Open Related Incident
+                      {t('admin.openRelatedIncident')}
                     </button>
                   )}
                   {!n.is_read && (
@@ -501,7 +506,7 @@ export const NotificationsPage: React.FC<{ onOpenEntity?: (entityType: string, e
                       onClick={() => markRead(n.id)}
                       className="px-2 py-0.5 rounded border border-slate-300 bg-slate-50 font-bold"
                     >
-                      Mark Read
+                      {t('topbar.markRead')}
                     </button>
                   )}
                 </div>
@@ -515,17 +520,17 @@ export const NotificationsPage: React.FC<{ onOpenEntity?: (entityType: string, e
       {pushStatus && pushStatus.delivery_logs?.length > 0 && (
         <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
           <div className="px-4 py-2 bg-navy-900 text-white font-bold uppercase text-[10px]">
-            Recent Web Push Delivery Logs ({pushStatus.delivery_logs.length})
+            {t('admin.pushLogsTitle', { count: pushStatus.delivery_logs.length })}
           </div>
           <div className="max-h-52 overflow-y-auto">
             <table className="w-full text-left text-[11px]">
               <thead className="bg-slate-50 border-b text-[9.5px] uppercase text-slate-500">
                 <tr>
-                  <th className="px-3 py-1.5">Time</th>
-                  <th className="px-3 py-1.5">Recipient</th>
+                  <th className="px-3 py-1.5">{t('common.time')}</th>
+                  <th className="px-3 py-1.5">{t('admin.colRecipient')}</th>
                   <th className="px-3 py-1.5">CP</th>
-                  <th className="px-3 py-1.5">Status</th>
-                  <th className="px-3 py-1.5">Detail</th>
+                  <th className="px-3 py-1.5">{t('common.status')}</th>
+                  <th className="px-3 py-1.5">{t('admin.colDetail')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">

@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CheckCircle2, MapPin, ShieldAlert } from 'lucide-react';
 import { api, formatDateTimeIST } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useTracking } from '../context/TrackingContext';
+import { tCategory, tRiskStatus } from '../i18n/helpers';
 
 interface SuspiciousVehiclesPageProps {
   onInspectVehicle: (vehicleId: string) => void;
@@ -11,6 +13,7 @@ interface SuspiciousVehiclesPageProps {
 export const SuspiciousVehiclesPage: React.FC<SuspiciousVehiclesPageProps> = ({
   onInspectVehicle,
 }) => {
+  const { t } = useTranslation();
   const { isAdmin } = useAuth();
   const { vehicles, refreshAll } = useTracking();
   const [clearingId, setClearingId] = useState<string | null>(null);
@@ -46,10 +49,10 @@ export const SuspiciousVehiclesPage: React.FC<SuspiciousVehiclesPageProps> = ({
           </div>
           <div>
             <h2 className="text-lg font-extrabold tracking-tight">
-              Suspicious Vehicles &amp; Supervisory Review Queue ({flagged.length})
+              {t('vehicles.suspQueueTitle', { count: flagged.length })}
             </h2>
             <p className="text-xs text-red-100/90 mt-1 max-w-2xl">
-              Explainable rule-based &amp; officer-recorded review flags. A review flag is NOT a determination of guilt — all enforcement decisions remain subject to applicable law and authorized officer verification.
+              {t('vehicles.suspQueueSub')}
             </p>
           </div>
         </div>
@@ -58,9 +61,9 @@ export const SuspiciousVehiclesPage: React.FC<SuspiciousVehiclesPageProps> = ({
       {flagged.length === 0 ? (
         <div className="bg-white rounded-2xl border border-emerald-200 p-10 text-center">
           <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto mb-2" />
-          <div className="text-sm font-bold text-navy-900">All 20 vehicles are currently NORMAL</div>
+          <div className="text-sm font-bold text-navy-900">{t('vehicles.allNormalTitle')}</div>
           <div className="text-xs text-slate-500 mt-1">
-            Flag any vehicle from Live GIS Tracking to demonstrate the red alert workflow.
+            {t('vehicles.allNormalSub')}
           </div>
         </div>
       ) : (
@@ -81,50 +84,50 @@ export const SuspiciousVehiclesPage: React.FC<SuspiciousVehiclesPageProps> = ({
                 >
                   <div className="flex items-center gap-2 font-extrabold text-sm">
                     <AlertTriangle className="w-4 h-4" />
-                    {v.id} • {v.registration_number} ({v.category})
+                    {v.id} • {v.registration_number} ({tCategory(t, v.category)})
                   </div>
                   <span className="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold uppercase">
-                    {v.risk_status.replace('_', ' ')}
+                    {tRiskStatus(t, v.risk_status)}
                   </span>
                 </div>
                 <div className="p-4 space-y-3 text-xs">
                   <div className="rounded-lg bg-slate-50 border border-slate-200 p-3">
                     <div className="text-[10px] font-bold uppercase text-slate-500">
-                      {isSusp ? 'SUSPICIOUS — AWAITING VERIFICATION' : 'Review Status Reason'}
+                      {isSusp ? t('vehicles.awaitingVerification') : t('vehicles.reviewStatusReason')}
                     </div>
                     <div className="font-semibold text-navy-900 mt-0.5">{v.flag_reason}</div>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-[11px]">
                     <div>
-                      <span className="text-slate-500">Nearest Check Post:</span>{' '}
+                      <span className="text-slate-500">{t('vehicles.nearestCheckPost')}:</span>{' '}
                       <strong className="text-teal-800">
-                        {v.nearest_check_post_id} ({v.distance_to_cp_km.toFixed(2)} km)
+                        {v.nearest_check_post_id} ({v.distance_to_cp_km.toFixed(2)} {t('common.km')})
                       </strong>
                     </div>
                     <div>
-                      <span className="text-slate-500">Inspection ID:</span>{' '}
+                      <span className="text-slate-500">{t('vehicles.inspectionId')}</span>{' '}
                       <strong className="font-mono text-blue-700">
                         {v.inspection_id_latest || '—'}
                       </strong>
                     </div>
                     <div>
-                      <span className="text-slate-500">Speed / Dir:</span>{' '}
+                      <span className="text-slate-500">{t('vehicles.colSpeedDir')}:</span>{' '}
                       <strong className="font-mono">
-                        {v.speed_kmh.toFixed(1)} km/h {v.compass_dir}
+                        {v.speed_kmh.toFixed(1)} {t('common.kmh')} {v.compass_dir}
                       </strong>
                     </div>
                     <div>
-                      <span className="text-slate-500">Last Ping:</span>{' '}
+                      <span className="text-slate-500">{t('vehicles.lastPing')}</span>{' '}
                       <strong className="font-mono">{formatDateTimeIST(v.last_updated)}</strong>
                     </div>
                   </div>
                   {v.evidence_notes && (
                     <div className="text-[11px] text-slate-700">
-                      <strong>Evidence:</strong> {v.evidence_notes}
+                      <strong>{t('vehicles.evidenceLabel')}</strong> {v.evidence_notes}
                     </div>
                   )}
                   {v.officer_remarks && (
-                    <div className="text-[11px] text-slate-600 italic">Remarks: {v.officer_remarks}</div>
+                    <div className="text-[11px] text-slate-600 italic">{t('vehicles.remarksLabel')} {v.officer_remarks}</div>
                   )}
 
                   <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -132,13 +135,13 @@ export const SuspiciousVehiclesPage: React.FC<SuspiciousVehiclesPageProps> = ({
                       onClick={() => onInspectVehicle(v.id)}
                       className="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-blue-700 text-white font-bold flex items-center gap-1.5"
                     >
-                      <MapPin className="w-3.5 h-3.5" /> Track on Live GIS Map
+                      <MapPin className="w-3.5 h-3.5" /> {t('vehicles.trackOnMap')}
                     </button>
                     <button
                       onClick={() => setClearingId(clearingId === v.id ? null : v.id)}
                       className="px-3 py-1.5 rounded-lg border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold flex items-center gap-1.5"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Update Review Status
+                      <CheckCircle2 className="w-3.5 h-3.5" /> {t('vehicles.updateReviewStatus')}
                     </button>
                   </div>
 
@@ -147,7 +150,7 @@ export const SuspiciousVehiclesPage: React.FC<SuspiciousVehiclesPageProps> = ({
                       <input
                         value={clearNote}
                         onChange={(e) => setClearNote(e.target.value)}
-                        placeholder="Enter supervisory review / verification note..."
+                        placeholder={t('vehicles.reviewNotePlaceholder')}
                         className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
                       />
                       <div className="flex flex-wrap gap-2">
@@ -156,7 +159,7 @@ export const SuspiciousVehiclesPage: React.FC<SuspiciousVehiclesPageProps> = ({
                           onClick={() => handleStatusUpdate(v.id, 'UNDER_REVIEW')}
                           className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold disabled:opacity-60"
                         >
-                          Under Review
+                          {tRiskStatus(t, 'UNDER_REVIEW')}
                         </button>
                         {isAdmin && (
                           <>
@@ -165,14 +168,14 @@ export const SuspiciousVehiclesPage: React.FC<SuspiciousVehiclesPageProps> = ({
                               onClick={() => handleStatusUpdate(v.id, 'CLEARED')}
                               className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold disabled:opacity-60"
                             >
-                              Cleared
+                              {t('vehicles.cleared')}
                             </button>
                             <button
                               disabled={busy || !clearNote.trim()}
                               onClick={() => handleStatusUpdate(v.id, 'ACTION_RECORDED')}
                               className="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-blue-800 text-white font-bold disabled:opacity-60"
                             >
-                              Action Recorded
+                              {t('vehicles.actionRecorded')}
                             </button>
                           </>
                         )}

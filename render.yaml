@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: checkpoint-360
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CHECKPOINT360_DATA_DIR
+        value: /app/data
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        value: mailto:admin@checkpoint360.example.com
+    # Optional: on a paid plan, attach a persistent disk so SQLite DB & uploads survive redeploys:
+    # disk:
+    #   name: checkpoint360-data
+    #   mountPath: /app/data
+    #   sizeGB: 1

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -15,6 +16,14 @@ import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useTracking } from '../context/TrackingContext';
 import { GisMap } from '../components/GisMap';
+import {
+  tCategory,
+  tDocStatus,
+  tDocType,
+  tFlagRule,
+  tRiskStatus,
+  tTripPurpose,
+} from '../i18n/helpers';
 import type { VehicleCategory } from '../types';
 
 const STATUS_BADGE: Record<string, string> = {
@@ -26,14 +35,7 @@ const STATUS_BADGE: Record<string, string> = {
   'MANUAL VERIFICATION REQUIRED': 'bg-blue-100 text-blue-800 border-blue-300',
 };
 
-const DOC_LABELS: { key: string; label: string }[] = [
-  { key: 'RC', label: 'RC' },
-  { key: 'NUMBER_PLATE', label: 'Number Plate' },
-  { key: 'FITNESS', label: 'Fitness' },
-  { key: 'INSURANCE', label: 'Insurance' },
-  { key: 'PERMIT', label: 'Permit' },
-  { key: 'DRIVING_LICENCE', label: 'Driving Licence' },
-];
+const DOC_KEYS = ['RC', 'NUMBER_PLATE', 'FITNESS', 'INSURANCE', 'PERMIT', 'DRIVING_LICENCE'];
 
 interface AddVehiclePageProps {
   prefilledPlate?: string | null;
@@ -80,6 +82,7 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
   onVehicleCreated,
   onProceedToInspection,
 }) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const {
     vehicles,
@@ -283,9 +286,7 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
   }, [verifiedSession]);
 
   const handleClearDraft = async () => {
-    const ok = window.confirm(
-      'Clear the pending registration draft and reset prefilled fields? (Uploaded document history remains preserved in SQLite.)'
-    );
+    const ok = window.confirm(t('vehicles.clearDraftConfirm'));
     if (!ok) return;
     if (activeDraft?.id) {
       try {
@@ -319,15 +320,15 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
     setError('');
     setCreatedResult(null);
     if (!regNo.trim()) {
-      setError('Vehicle registration number is required.');
+      setError(t('vehicles.regNoError'));
       return;
     }
     if (isNaN(parsedLat) || isNaN(parsedLon)) {
-      setError('Valid latitude and longitude coordinates are required.');
+      setError(t('vehicles.coordsError'));
       return;
     }
     if (riskStatus !== 'NORMAL' && !flagReason.trim()) {
-      setError('Please enter a flagging reason when marking a vehicle as Under Review or Suspicious.');
+      setError(t('vehicles.flagReasonRequired'));
       return;
     }
 
@@ -378,7 +379,7 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
       onClearPrefill?.();
       setPickMode(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save vehicle.');
+      setError(err instanceof Error ? err.message : t('vehicles.saveFailed'));
     } finally {
       setBusy(false);
     }
@@ -391,10 +392,10 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
           <FilePlus2 className="w-5 h-5 text-teal-700" />
           <div>
             <h2 className="text-base font-extrabold text-navy-900">
-              Field Operations — Register New Vehicle
+              {t('vehicles.addTitle')}
             </h2>
             <p className="text-xs text-slate-500">
-              Automatically assigns unique Vehicle ID (VH-021+) and Inspection ID (INS-2026-xxxxx), persists to SQLite, and plots directly on the Shivamogga GIS map.
+              {t('vehicles.addSub')}
             </p>
           </div>
         </div>
@@ -405,7 +406,7 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
               onClick={() => setShowDocsModal(true)}
               className="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 font-bold flex items-center gap-1.5"
             >
-              <Eye className="w-3.5 h-3.5" /> View Uploaded Documents ({activeDraft.documents.length})
+              <Eye className="w-3.5 h-3.5" /> {t('vehicles.viewUploadedDocs', { count: activeDraft.documents.length })}
             </button>
           )}
           {onOpenUnifiedScanner && (
@@ -414,7 +415,7 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
               onClick={onOpenUnifiedScanner}
               className="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-blue-800 text-white font-bold flex items-center gap-1.5"
             >
-              <ArrowLeft className="w-3.5 h-3.5" /> Return to Document Scanner
+              <ArrowLeft className="w-3.5 h-3.5" /> {t('vehicles.returnToScanner')}
             </button>
           )}
           {activeDraft && (
@@ -423,7 +424,7 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
               onClick={handleClearDraft}
               className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-bold flex items-center gap-1.5"
             >
-              <Trash2 className="w-3.5 h-3.5" /> Clear Draft
+              <Trash2 className="w-3.5 h-3.5" /> {t('vehicles.clearDraft')}
             </button>
           )}
         </div>
@@ -435,11 +436,11 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
               <h3 className="text-sm font-extrabold text-navy-900">
-                Uploaded Documents &amp; Verification Results
+                {t('vehicles.uploadedDocsTitle')}
               </h3>
               <p className="text-[11px] text-slate-500">
-                Draft <span className="font-mono font-bold">{activeDraft.id || 'Active'}</span>
-                {activeDraft.sessionId ? ` • Session ${activeDraft.sessionId}` : ''} • RC registration number is primary reference. All fields remain manually editable.
+                {t('vehicles.draftMeta', { id: activeDraft.id || t('vehicles.draftActive') })}
+                {activeDraft.sessionId ? ` • ${t('vehicles.sessionMeta', { id: activeDraft.sessionId })}` : ''}
               </p>
             </div>
             <span
@@ -451,25 +452,25 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
                     : 'bg-amber-100 text-amber-800 border-amber-300'
               }`}
             >
-              {activeDraft.overallStatus || 'PENDING'}
+              {tDocStatus(t, activeDraft.overallStatus || 'PENDING')}
             </span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-            {DOC_LABELS.map(({ key, label }) => {
+            {DOC_KEYS.map((key) => {
               const st = activeDraft.docStatuses?.[key] || 'MISSING';
               const value =
                 key === 'DRIVING_LICENCE'
-                  ? activeDraft.extracted?.driving_licence_number || activeDraft.extracted?.driver_name || 'NOT AVAILABLE'
-                  : activeDraft.regNumbers?.[key] || 'NOT AVAILABLE';
+                  ? activeDraft.extracted?.driving_licence_number || activeDraft.extracted?.driver_name || t('common.notAvailable')
+                  : activeDraft.regNumbers?.[key] || t('common.notAvailable');
               return (
                 <div
                   key={key}
                   className={`rounded-xl border px-2.5 py-2 space-y-1 ${STATUS_BADGE[st] || 'bg-slate-50 border-slate-200 text-slate-700'}`}
                 >
-                  <div className="text-[10px] font-extrabold uppercase truncate">{label}</div>
+                  <div className="text-[10px] font-extrabold uppercase truncate">{t(`enums.docShort.${key}`, { defaultValue: tDocType(t, key) })}</div>
                   <div className="font-mono text-[11px] font-extrabold truncate">{value}</div>
-                  <div className="text-[9px] font-bold uppercase opacity-90">{st}</div>
+                  <div className="text-[9px] font-bold uppercase opacity-90">{tDocStatus(t, st)}</div>
                 </div>
               );
             })}
@@ -477,31 +478,31 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
             <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 space-y-0.5">
-              <div className="text-[10px] font-extrabold uppercase text-navy-900">Insurance Details</div>
-              <div>Policy: <span className="font-mono">{activeDraft.insuranceDetails?.policy_number || 'NOT AVAILABLE'}</span></div>
-              <div>Type: {activeDraft.insuranceDetails?.policy_type || 'NOT AVAILABLE'}</div>
-              <div>Valid: {activeDraft.insuranceDetails?.start_date || '—'} to {activeDraft.insuranceDetails?.expiry_date || 'NOT AVAILABLE'}</div>
+              <div className="text-[10px] font-extrabold uppercase text-navy-900">{t('vehicles.insuranceDetails')}</div>
+              <div>{t('vehicles.policy')}: <span className="font-mono">{activeDraft.insuranceDetails?.policy_number || t('common.notAvailable')}</span></div>
+              <div>{t('vehicles.type')}: {activeDraft.insuranceDetails?.policy_type || t('common.notAvailable')}</div>
+              <div>{t('common.valid')}: {activeDraft.insuranceDetails?.start_date || '—'} {t('common.to')} {activeDraft.insuranceDetails?.expiry_date || t('common.notAvailable')}</div>
             </div>
             <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 space-y-0.5">
-              <div className="text-[10px] font-extrabold uppercase text-navy-900">Fitness Details</div>
-              <div>Cert No: <span className="font-mono">{activeDraft.fitnessDetails?.certificate_number || 'NOT AVAILABLE'}</span></div>
-              <div>Class: {activeDraft.fitnessDetails?.vehicle_class || 'NOT AVAILABLE'}</div>
-              <div>Valid Upto: {activeDraft.fitnessDetails?.validity_date || 'NOT AVAILABLE'} ({activeDraft.fitnessDetails?.fitness_status || '—'})</div>
+              <div className="text-[10px] font-extrabold uppercase text-navy-900">{t('vehicles.fitnessDetails')}</div>
+              <div>{t('vehicles.certNo')}: <span className="font-mono">{activeDraft.fitnessDetails?.certificate_number || t('common.notAvailable')}</span></div>
+              <div>{t('vehicles.class')}: {activeDraft.fitnessDetails?.vehicle_class || t('common.notAvailable')}</div>
+              <div>{t('vehicles.validUpto')}: {activeDraft.fitnessDetails?.validity_date || t('common.notAvailable')} ({activeDraft.fitnessDetails?.fitness_status || '—'})</div>
             </div>
             <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 space-y-0.5">
-              <div className="text-[10px] font-extrabold uppercase text-navy-900">Permit Details</div>
-              <div>Permit No: <span className="font-mono">{activeDraft.permitDetails?.permit_number || 'NOT AVAILABLE'}</span></div>
-              <div>Type: {activeDraft.permitDetails?.permit_type || 'NOT AVAILABLE'}</div>
-              <div>Valid Upto: {activeDraft.permitDetails?.validity || 'NOT AVAILABLE'}</div>
+              <div className="text-[10px] font-extrabold uppercase text-navy-900">{t('vehicles.permitDetails')}</div>
+              <div>{t('vehicles.permitNo')}: <span className="font-mono">{activeDraft.permitDetails?.permit_number || t('common.notAvailable')}</span></div>
+              <div>{t('vehicles.type')}: {activeDraft.permitDetails?.permit_type || t('common.notAvailable')}</div>
+              <div>{t('vehicles.validUpto')}: {activeDraft.permitDetails?.validity || t('common.notAvailable')}</div>
             </div>
           </div>
 
           <div className="text-[11px] text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 flex flex-wrap gap-4">
-            <span><strong>RC Owner:</strong> {activeDraft.extracted?.rc_owner_name || 'NOT AVAILABLE'}</span>
-            <span><strong>Driver (DL):</strong> {activeDraft.extracted?.driver_name || 'NOT AVAILABLE'}</span>
-            <span><strong>DL No.:</strong> <span className="font-mono">{activeDraft.extracted?.driving_licence_number || 'NOT AVAILABLE'}</span></span>
-            <span><strong>DOB (DL):</strong> {activeDraft.extracted?.driver_dob || 'NOT AVAILABLE'}</span>
-            <span><strong>Address (DL):</strong> {activeDraft.extracted?.driver_address || 'NOT AVAILABLE'}</span>
+            <span><strong>{t('vehicles.rcOwner')}:</strong> {activeDraft.extracted?.rc_owner_name || t('common.notAvailable')}</span>
+            <span><strong>{t('vehicles.driverDl')}:</strong> {activeDraft.extracted?.driver_name || t('common.notAvailable')}</span>
+            <span><strong>{t('vehicles.dlNo')}</strong> <span className="font-mono">{activeDraft.extracted?.driving_licence_number || t('common.notAvailable')}</span></span>
+            <span><strong>{t('vehicles.dobDl')}:</strong> {activeDraft.extracted?.driver_dob || t('common.notAvailable')}</span>
+            <span><strong>{t('vehicles.addressDl')}:</strong> {activeDraft.extracted?.driver_address || t('common.notAvailable')}</span>
           </div>
         </div>
       )}
@@ -512,10 +513,10 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
             <CheckCircle2 className="w-6 h-6 text-emerald-600 flex-shrink-0" />
             <div className="text-xs">
               <div className="font-extrabold text-sm">
-                Vehicle {createdResult.vehicleId} saved &amp; added to GIS Map!
+                {t('vehicles.vehicleAddedSuccess', { id: createdResult.vehicleId })}
               </div>
               <div>
-                Linked Inspection ID: <strong className="font-mono">{createdResult.inspectionId}</strong> • Live map markers &amp; dashboard stats updated.
+                {t('vehicles.linkedInspectionId')} <strong className="font-mono">{createdResult.inspectionId}</strong>
               </div>
             </div>
           </div>
@@ -526,7 +527,7 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
                 onClick={() => onProceedToInspection(createdResult.vehicleId)}
                 className="px-4 py-2 rounded-xl bg-navy-900 hover:bg-blue-800 text-white text-xs font-bold"
               >
-                Proceed to Vehicle Inspection
+                {t('vehicles.proceedToInspection')}
               </button>
             )}
             <button
@@ -534,7 +535,7 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
               onClick={() => onVehicleCreated(createdResult.vehicleId, createdResult.inspectionId)}
               className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5"
             >
-              <MapPin className="w-4 h-4" /> View {createdResult.vehicleId} on Live Map
+              <MapPin className="w-4 h-4" /> {t('vehicles.viewVehicleOnMap', { id: createdResult.vehicleId })}
             </button>
           </div>
         </div>
@@ -551,19 +552,19 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
           {/* Section 1: Vehicle Info */}
           <section className="space-y-3">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-navy-900 border-b border-slate-200 pb-1.5">
-              1. Vehicle Information
+              {t('vehicles.sec1VehicleInfo')}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Vehicle ID</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('vehicles.vehicleId')}</label>
                 <input
                   disabled
-                  value="Auto-generated (VH-021+)"
+                  value={t('vehicles.autoVehicleId')}
                   className="w-full rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-2 font-mono text-slate-500"
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="font-semibold text-slate-600 block mb-1">Registration Number *</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('vehicles.regNoRequired')}</label>
                 <input
                   required
                   value={regNo}
@@ -572,14 +573,14 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
                     setRegNo(v);
                     saveManualEdit('regNo', v);
                   }}
-                  placeholder="e.g., KA-14-EX-2026"
+                  placeholder={t('vehicles.regNoPlaceholder')}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono font-bold uppercase focus:outline-none focus:border-blue-500"
                 />
               </div>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Category *</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('common.category')} *</label>
                 <select
                   value={category}
                   onChange={(e) => {
@@ -589,72 +590,72 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
                   }}
                   className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-semibold"
                 >
-                  <option value="Car">Car</option>
-                  <option value="Bike">Bike</option>
-                  <option value="Truck">Truck</option>
-                  <option value="Bus">Bus</option>
-                  <option value="Other">Other</option>
+                  <option value="Car">{tCategory(t, 'Car')}</option>
+                  <option value="Bike">{tCategory(t, 'Bike')}</option>
+                  <option value="Truck">{tCategory(t, 'Truck')}</option>
+                  <option value="Bus">{tCategory(t, 'Bus')}</option>
+                  <option value="Other">{tCategory(t, 'Other')}</option>
                 </select>
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Make</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('vehicles.make')}</label>
                 <input
                   value={make}
                   onChange={(e) => {
                     setMake(e.target.value);
                     saveManualEdit('make', e.target.value);
                   }}
-                  placeholder="NOT AVAILABLE — enter manually"
+                  placeholder={t('vehicles.manualPlaceholder')}
                   className="w-full rounded-lg border border-slate-300 px-2.5 py-2"
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Model</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('vehicles.model')}</label>
                 <input
                   value={model}
                   onChange={(e) => {
                     setModel(e.target.value);
                     saveManualEdit('model', e.target.value);
                   }}
-                  placeholder="NOT AVAILABLE — enter manually"
+                  placeholder={t('vehicles.manualPlaceholder')}
                   className="w-full rounded-lg border border-slate-300 px-2.5 py-2"
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Colour</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('vehicles.colour')}</label>
                 <input
                   value={colorDesc}
                   onChange={(e) => {
                     setColorDesc(e.target.value);
                     saveManualEdit('colorDesc', e.target.value);
                   }}
-                  placeholder="NOT AVAILABLE — enter manually"
+                  placeholder={t('vehicles.manualPlaceholder')}
                   className="w-full rounded-lg border border-slate-300 px-2.5 py-2"
                 />
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Owner Details (from RC)</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('vehicles.ownerDetailsRc')}</label>
                 <input
                   value={ownerName}
                   onChange={(e) => {
                     setOwnerName(e.target.value);
                     saveManualEdit('ownerName', e.target.value);
                   }}
-                  placeholder="NOT AVAILABLE — enter manually"
+                  placeholder={t('vehicles.manualPlaceholder')}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2"
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Vehicle Description</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('vehicles.vehicleDesc')}</label>
                 <input
                   value={description}
                   onChange={(e) => {
                     setDescription(e.target.value);
                     saveManualEdit('description', e.target.value);
                   }}
-                  placeholder="Distinguishing marks, cargo type, sticker notes..."
+                  placeholder={t('vehicles.vehicleDescPlaceholder')}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2"
                 />
               </div>
@@ -664,35 +665,35 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
           {/* Section 2: Driver Info (Strictly from Driving Licence) */}
           <section className="space-y-3">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-navy-900 border-b border-slate-200 pb-1.5">
-              2. Driver Information (Strictly from Driving Licence — Separate from RC Owner)
+              {t('vehicles.sec2DriverInfo')}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Driver Name (from DL)</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('vehicles.driverNameDl')}</label>
                 <input
                   value={driverName}
                   onChange={(e) => {
                     setDriverName(e.target.value);
                     saveManualEdit('driverName', e.target.value);
                   }}
-                  placeholder="NOT AVAILABLE — enter manually"
+                  placeholder={t('vehicles.manualPlaceholder')}
                   className="w-full rounded-lg border border-slate-300 px-2.5 py-2"
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Contact Number</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('vehicles.contactNumber')}</label>
                 <input
                   value={driverContact}
                   onChange={(e) => {
                     setDriverContact(e.target.value);
                     saveManualEdit('driverContact', e.target.value);
                   }}
-                  placeholder="NOT AVAILABLE — enter manually"
+                  placeholder={t('vehicles.manualPlaceholder')}
                   className="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-mono"
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Driving Licence No.</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('vehicles.drivingLicenceNo')}</label>
                 <input
                   value={driverLicense}
                   onChange={(e) => {
@@ -700,41 +701,41 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
                     setDriverLicense(v);
                     saveManualEdit('driverLicense', v);
                   }}
-                  placeholder="NOT AVAILABLE — enter manually"
+                  placeholder={t('vehicles.manualPlaceholder')}
                   className="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-mono"
                 />
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Driver DOB (from DL)</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('vehicles.driverDob')}</label>
                 <input
                   value={driverDob}
                   onChange={(e) => {
                     setDriverDob(e.target.value);
                     saveManualEdit('driverDob', e.target.value);
                   }}
-                  placeholder="NOT AVAILABLE"
+                  placeholder={t('common.notAvailable')}
                   className="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-mono"
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Driver Address (from DL)</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('vehicles.driverAddress')}</label>
                 <input
                   value={driverAddress}
                   onChange={(e) => {
                     setDriverAddress(e.target.value);
                     saveManualEdit('driverAddress', e.target.value);
                   }}
-                  placeholder="NOT AVAILABLE"
+                  placeholder={t('common.notAvailable')}
                   className="w-full rounded-lg border border-slate-300 px-2.5 py-2"
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Licence Validity (from DL)</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('vehicles.licenceValidity')}</label>
                 <input
                   readOnly
-                  value={licenceValidity || 'NOT AVAILABLE'}
+                  value={licenceValidity || t('common.notAvailable')}
                   className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 font-mono text-[11px] text-slate-600"
                 />
               </div>
@@ -745,7 +746,7 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
           <section className="space-y-3">
             <div className="flex items-center justify-between border-b border-slate-200 pb-1.5">
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-navy-900">
-                3. Journey &amp; Geographical Coordinates
+                {t('vehicles.sec3JourneyGps')}
               </h3>
               <button
                 type="button"
@@ -755,12 +756,12 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
                 }`}
               >
                 <Crosshair className="w-3.5 h-3.5" />
-                {pickMode ? 'Click Map to Set GPS...' : 'Pick Location on Map'}
+                {pickMode ? t('vehicles.clickMapToSetGps') : t('vehicles.pickLocationOnMap')}
               </button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Starting Location *</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('vehicles.startingLocation')}</label>
                 <input
                   required
                   value={origin}
@@ -769,7 +770,7 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Destination *</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('vehicles.destination')}</label>
                 <input
                   required
                   value={destination}
@@ -778,24 +779,24 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Expected Journey Duration</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('vehicles.expectedDuration')}</label>
                 <input
                   value={expectedDuration}
                   onChange={(e) => setExpectedDuration(e.target.value)}
-                  placeholder="e.g., 1 hr 30 min"
+                  placeholder={t('vehicles.expectedDurationPlaceholder')}
                   className="w-full rounded-lg border border-slate-300 px-2.5 py-2"
                 />
               </div>
             </div>
             <div className="space-y-1.5">
               <label className="font-bold text-navy-900 block">
-                Trip Purpose * <span className="text-[10px] font-normal text-slate-500">(Free-text mandatory — enter any legitimate explanation)</span>
+                {t('vehicles.tripPurposeRequired')} <span className="text-[10px] font-normal text-slate-500">{t('vehicles.tripPurposeHint')}</span>
               </label>
               <input
                 required
                 value={travelPurpose}
                 onChange={(e) => setTravelPurpose(e.target.value)}
-                placeholder="Type exact trip purpose (e.g., Hospital emergency, Agricultural transportation...)"
+                placeholder={t('vehicles.tripPurposePlaceholder')}
                 className="w-full rounded-lg border-2 border-blue-300 bg-blue-50/30 px-3 py-2 font-medium focus:outline-none focus:border-blue-600"
               />
               <div className="flex flex-wrap gap-1.5">
@@ -806,27 +807,27 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
                     onClick={() => setTravelPurpose(ex)}
                     className="px-2 py-0.5 rounded-full bg-slate-100 hover:bg-blue-100 border border-slate-200 text-[10px] font-semibold text-slate-700"
                   >
-                    {ex}
+                    {tTripPurpose(t, ex)}
                   </button>
                 ))}
               </div>
             </div>
             {verifiedSession ? (
               <div className="rounded-lg bg-emerald-50 border border-emerald-300 px-3 py-2 text-[11px] font-bold text-emerald-900">
-                Verified Session Linked: <span className="font-mono">{verifiedSession.sessionId}</span>
-                {verifiedSession.overrideReason ? ` (Override: ${verifiedSession.overrideReason})` : ''}
+                {t('vehicles.verifiedSessionLinked')} <span className="font-mono">{verifiedSession.sessionId}</span>
+                {verifiedSession.overrideReason ? ` (${t('vehicles.overridePrefix', { reason: verifiedSession.overrideReason })})` : ''}
               </div>
             ) : onOpenUnifiedScanner ? (
               <div className="rounded-lg bg-amber-50 border border-amber-300 px-3 py-2 text-[11px] text-amber-900 flex flex-wrap items-center justify-between gap-2">
-                <span>Recommended: complete the <strong>Unified Vehicle Document Verification</strong> before registering a new vehicle.</span>
+                <span>{t('vehicles.recommendedScanner')}</span>
                 <button type="button" onClick={onOpenUnifiedScanner} className="px-2.5 py-1 rounded bg-navy-900 text-white font-bold">
-                  Open Unified Scanner
+                  {t('vehicles.openUnifiedScanner')}
                 </button>
               </div>
             ) : null}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Latitude *</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('common.latitude')} *</label>
                 <input
                   required
                   type="number"
@@ -837,7 +838,7 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Longitude *</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('common.longitude')} *</label>
                 <input
                   required
                   type="number"
@@ -848,7 +849,7 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Nearest Check Post</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('vehicles.nearestCheckPost')}</label>
                 <select
                   value={checkPostId}
                   onChange={(e) => setCheckPostId(e.target.value)}
@@ -870,7 +871,7 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
                   onChange={(e) => setJoinLiveSim(e.target.checked)}
                   className="rounded text-blue-600"
                 />
-                Join existing 10-second live GPS simulation (Demo tracking)
+                {t('vehicles.joinLiveSim')}
               </label>
               <label className="flex items-center gap-2 cursor-pointer text-slate-600">
                 <input
@@ -879,7 +880,7 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
                   onChange={(e) => setCoordIsDemo(e.target.checked)}
                   className="rounded text-amber-600"
                 />
-                Mark coordinates as demonstration location
+                {t('vehicles.markDemoLocation')}
               </label>
             </div>
           </section>
@@ -887,19 +888,19 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
           {/* Section 4: Inspection Info */}
           <section className="space-y-3">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-navy-900 border-b border-slate-200 pb-1.5">
-              4. Initial Inspection Information
+              {t('vehicles.sec4InitialInspection')}
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Inspection ID</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('inspection.colInspectionId')}</label>
                 <input
                   disabled
-                  value="Auto (INS-2026-...)"
+                  value={t('vehicles.autoInspectionId')}
                   className="w-full rounded-lg border border-slate-200 bg-slate-100 px-2 py-2 font-mono text-[11px] text-slate-500"
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Inspecting Officer</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('vehicles.inspectingOfficer')}</label>
                 <input
                   value={officerName}
                   onChange={(e) => setOfficerName(e.target.value)}
@@ -907,7 +908,7 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Date</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('common.date')}</label>
                 <input
                   type="date"
                   value={insDate}
@@ -916,7 +917,7 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Time</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('common.time')}</label>
                 <input
                   type="time"
                   value={insTime}
@@ -927,24 +928,24 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Document Verification</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('vehicles.docVerification')}</label>
                 <select
                   value={docStatus}
                   onChange={(e) => setDocStatus(e.target.value as typeof docStatus)}
                   className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-semibold"
                 >
-                  <option value="VERIFIED">Verified</option>
-                  <option value="PENDING">Pending</option>
-                  <option value="DISCREPANCY">Discrepancy</option>
-                  <option value="MISSING">Missing</option>
+                  <option value="VERIFIED">{tDocStatus(t, 'VERIFIED')}</option>
+                  <option value="PENDING">{tDocStatus(t, 'PENDING')}</option>
+                  <option value="DISCREPANCY">{tDocStatus(t, 'DISCREPANCY')}</option>
+                  <option value="MISSING">{tDocStatus(t, 'MISSING')}</option>
                 </select>
               </div>
               <div className="sm:col-span-2">
-                <label className="font-semibold text-slate-600 block mb-1">Inspection Remarks</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('vehicles.inspectionRemarks')}</label>
                 <input
                   value={insRemarks}
                   onChange={(e) => setInsRemarks(e.target.value)}
-                  placeholder="Observations recorded at check post..."
+                  placeholder={t('vehicles.inspectionRemarksPlaceholder')}
                   className="w-full rounded-lg border border-slate-300 px-2.5 py-2"
                 />
               </div>
@@ -954,14 +955,14 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
           {/* Section 5: Risk Info */}
           <section className="space-y-3">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-navy-900 border-b border-slate-200 pb-1.5">
-              5. Risk Assessment Status
+              {t('vehicles.sec5RiskAssessment')}
             </h3>
             <div className="grid grid-cols-3 gap-2">
               {(
                 [
-                  ['NORMAL', 'Normal (Green)', 'bg-emerald-50 border-emerald-300 text-emerald-800'],
-                  ['UNDER_REVIEW', 'Under Review (Amber)', 'bg-amber-50 border-amber-300 text-amber-800'],
-                  ['SUSPICIOUS', 'Suspicious (Red)', 'bg-red-50 border-red-300 text-red-800'],
+                  ['NORMAL', t('vehicles.riskNormalBtn'), 'bg-emerald-50 border-emerald-300 text-emerald-800'],
+                  ['UNDER_REVIEW', t('vehicles.riskReviewBtn'), 'bg-amber-50 border-amber-300 text-amber-800'],
+                  ['SUSPICIOUS', t('vehicles.riskSuspiciousBtn'), 'bg-red-50 border-red-300 text-red-800'],
                 ] as const
               ).map(([val, label, activeCls]) => (
                 <button
@@ -983,25 +984,25 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
               <div className="rounded-xl border border-red-200 bg-red-50/70 p-3 space-y-2">
                 <div className="flex items-center gap-1.5 text-red-900 font-bold text-[11px]">
                   <ShieldAlert className="w-4 h-4" />
-                  Status recorded as: {riskStatus === 'SUSPICIOUS' ? 'SUSPICIOUS — AWAITING VERIFICATION' : 'UNDER REVIEW'}
+                  {t('vehicles.statusRecordedAs')} {riskStatus === 'SUSPICIOUS' ? t('vehicles.awaitingVerification') : tRiskStatus(t, 'UNDER_REVIEW')}
                 </div>
                 <select
                   value={flagRule}
                   onChange={(e) => setFlagRule(e.target.value)}
                   className="w-full rounded-lg border border-red-200 bg-white px-2.5 py-1.5"
                 >
-                  <option value="UNDOCUMENTED_CASH_REPORT">Cash recorded without supporting documentation</option>
-                  <option value="RESTRICTED_GOODS_CONCERN">Suspected prohibited or restricted goods</option>
-                  <option value="DOCUMENT_DISCREPANCY">Vehicle document discrepancy</option>
-                  <option value="OFFICER_REPORTED_SUSPICIOUS">Officer-reported suspicious circumstances</option>
-                  <option value="UNRESOLVED_INCIDENT">Unresolved inspection incident</option>
+                  <option value="UNDOCUMENTED_CASH_REPORT">{tFlagRule(t, 'UNDOCUMENTED_CASH_REPORT')}</option>
+                  <option value="RESTRICTED_GOODS_CONCERN">{tFlagRule(t, 'RESTRICTED_GOODS_CONCERN')}</option>
+                  <option value="DOCUMENT_DISCREPANCY">{tFlagRule(t, 'DOCUMENT_DISCREPANCY')}</option>
+                  <option value="OFFICER_REPORTED_SUSPICIOUS">{tFlagRule(t, 'OFFICER_REPORTED_SUSPICIOUS')}</option>
+                  <option value="UNRESOLVED_INCIDENT">{tFlagRule(t, 'UNRESOLVED_INCIDENT')}</option>
                 </select>
                 <textarea
                   required
                   rows={2}
                   value={flagReason}
                   onChange={(e) => setFlagReason(e.target.value)}
-                  placeholder="Describe the exact reason requiring supervisory review..."
+                  placeholder={t('vehicles.flagReasonPlaceholder')}
                   className="w-full rounded-lg border border-red-200 bg-white px-2.5 py-1.5"
                 />
               </div>
@@ -1014,7 +1015,7 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
               disabled={busy}
               className="px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-xs shadow-md transition disabled:opacity-60"
             >
-              {busy ? 'Saving Vehicle & Inspection...' : 'Save Vehicle'}
+              {busy ? t('vehicles.savingVehicle') : t('vehicles.saveVehicle')}
             </button>
           </div>
         </form>
@@ -1024,10 +1025,10 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
           <div className="flex items-center justify-between mb-2 px-1">
             <div>
               <div className="text-xs font-extrabold text-navy-900">
-                Shivamogga GIS Coordinate Picker
+                {t('vehicles.gisPickerTitle')}
               </div>
               <div className="text-[10px] text-slate-500">
-                Click &ldquo;Pick Location on Map&rdquo; then click any road or check-post approach.
+                {t('vehicles.gisPickerSub')}
               </div>
             </div>
             <span className="font-mono text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-1 rounded">
@@ -1064,7 +1065,7 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
           <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[85vh] overflow-y-auto p-5 space-y-4 text-xs">
             <div className="flex items-center justify-between border-b border-slate-200 pb-2">
               <h3 className="text-sm font-extrabold text-navy-900">
-                Uploaded Documents — Draft {activeDraft.id}
+                {t('vehicles.uploadedDocsModalTitle', { id: activeDraft.id })}
               </h3>
               <button type="button" onClick={() => setShowDocsModal(false)} className="p-1 rounded hover:bg-slate-100">
                 <X className="w-4 h-4" />
@@ -1077,9 +1078,9 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
                 return (
                   <div key={d.id} className="rounded-xl border border-slate-200 p-3 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="font-extrabold text-navy-900">{String(d.doc_type).replace('_', ' ')}</span>
+                      <span className="font-extrabold text-navy-900">{t(`enums.docShort.${d.doc_type}`, { defaultValue: tDocType(t, d.doc_type) })}</span>
                       <span className={`px-1.5 py-0.5 rounded border text-[9px] font-bold ${STATUS_BADGE[st] || 'bg-slate-100'}`}>
-                        {st}
+                        {tDocStatus(t, st)}
                       </span>
                     </div>
                     <div className="h-36 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden">
@@ -1087,13 +1088,13 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
                         isPdf ? (
                           <a href={d.storage_url} target="_blank" rel="noreferrer" className="text-center text-blue-700 font-bold">
                             <FileText className="w-8 h-8 mx-auto mb-1" />
-                            Open PDF
+                            {t('common.openPdf')}
                           </a>
                         ) : (
                           <img src={d.storage_url} alt={d.doc_type} className="max-h-36 object-contain" />
                         )
                       ) : (
-                        <span className="text-slate-400">No file stored</span>
+                        <span className="text-slate-400">{t('vehicles.noFileStored')}</span>
                       )}
                     </div>
                     <div className="text-[10px] text-slate-600 truncate">

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { BarChart3, ChevronDown, Download, FileSpreadsheet, FileText, Loader2 } from 'lucide-react';
 import {
   Bar,
@@ -17,8 +18,10 @@ import {
 } from 'recharts';
 import { api } from '../api/client';
 import { useTracking } from '../context/TrackingContext';
+import { tCategory } from '../i18n/helpers';
 
 export const SeniorAnalyticsPage: React.FC = () => {
+  const { t } = useTranslation();
   const [data, setData] = useState<{ kpis: Record<string, number>; charts: Record<string, any[]> } | null>(null);
   const [error, setError] = useState('');
 
@@ -33,7 +36,7 @@ export const SeniorAnalyticsPage: React.FC = () => {
     return <div className="p-6 text-sm font-bold text-red-700">{error}</div>;
   }
   if (!data) {
-    return <div className="p-6 text-sm text-slate-500">Loading centralized district analytics...</div>;
+    return <div className="p-6 text-sm text-slate-500">{t('reports.loadingAnalytics')}</div>;
   }
 
   const k = data.kpis;
@@ -44,24 +47,24 @@ export const SeniorAnalyticsPage: React.FC = () => {
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex items-center gap-2.5">
         <BarChart3 className="w-5 h-5 text-blue-700" />
         <div>
-          <h2 className="text-base font-extrabold text-navy-900">District Analytics — Senior Officer Command</h2>
-          <p className="text-xs text-slate-500">10 live database KPIs &amp; 8 dynamic operational charts</p>
+          <h2 className="text-base font-extrabold text-navy-900">{t('reports.seniorAnalyticsTitle')}</h2>
+          <p className="text-xs text-slate-500">{t('reports.seniorAnalyticsSub')}</p>
         </div>
       </div>
 
       {/* 10 KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
         {[
-          ['Active Check Posts', k.active_check_posts, 'text-teal-700'],
-          ['Vehicles Inspected', k.total_vehicles_inspected, 'text-navy-900'],
-          ['Completed Inspections', k.completed_inspections, 'text-emerald-700'],
-          ['Pending Inspections', k.pending_inspections, 'text-amber-700'],
-          ['Suspicious Vehicles', k.suspicious_vehicles, 'text-red-600'],
-          ['Doc Inconsistencies', k.document_inconsistencies, 'text-red-700'],
-          ['Missing Documents', k.missing_documents, 'text-amber-700'],
-          ['Reported Incidents', k.reported_incidents, 'text-blue-700'],
-          ['Open Cases', k.open_cases, 'text-orange-700'],
-          ['Evidence Uploaded', k.evidence_files_uploaded, 'text-purple-700'],
+          [t('reports.kpiActiveCps'), k.active_check_posts, 'text-teal-700'],
+          [t('reports.kpiVehiclesInspected'), k.total_vehicles_inspected, 'text-navy-900'],
+          [t('reports.kpiCompletedInspections'), k.completed_inspections, 'text-emerald-700'],
+          [t('reports.kpiPendingInspections'), k.pending_inspections, 'text-amber-700'],
+          [t('reports.kpiSuspiciousVehicles'), k.suspicious_vehicles, 'text-red-600'],
+          [t('reports.kpiDocInconsistencies'), k.document_inconsistencies, 'text-red-700'],
+          [t('reports.kpiMissingDocs'), k.missing_documents, 'text-amber-700'],
+          [t('reports.kpiReportedIncidents'), k.reported_incidents, 'text-blue-700'],
+          [t('reports.kpiOpenCases'), k.open_cases, 'text-orange-700'],
+          [t('reports.kpiEvidenceUploaded'), k.evidence_files_uploaded, 'text-purple-700'],
         ].map(([label, val, cls]) => (
           <div key={label as string} className="bg-white rounded-xl border border-slate-200 shadow-sm p-3">
             <div className={`text-2xl font-extrabold font-mono ${cls}`}>{val as number}</div>
@@ -73,35 +76,35 @@ export const SeniorAnalyticsPage: React.FC = () => {
       {/* 8 Real DB Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="bg-white rounded-2xl border border-slate-200 p-4">
-          <h3 className="text-xs font-extrabold uppercase text-navy-900 mb-2">1. Check-Post-Wise Vehicle Inspections</h3>
+          <h3 className="text-xs font-extrabold uppercase text-navy-900 mb-2">{t('reports.seniorChart1')}</h3>
           <div className="h-52"><ResponsiveContainer width="100%" height="100%"><BarChart data={c.cp_inspections}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="check_post" /><YAxis allowDecimals={false} /><Tooltip /><Bar dataKey="count" fill="#0f766e" radius={[5,5,0,0]} /></BarChart></ResponsiveContainer></div>
         </div>
         <div className="bg-white rounded-2xl border border-slate-200 p-4">
-          <h3 className="text-xs font-extrabold uppercase text-navy-900 mb-2">2. Vehicle Category Statistics</h3>
+          <h3 className="text-xs font-extrabold uppercase text-navy-900 mb-2">{t('reports.seniorChart2')}</h3>
           <div className="h-52"><ResponsiveContainer width="100%" height="100%"><BarChart data={c.vehicle_categories}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="category" /><YAxis allowDecimals={false} /><Tooltip /><Bar dataKey="count" fill="#1d4ed8" radius={[5,5,0,0]} /></BarChart></ResponsiveContainer></div>
         </div>
         <div className="bg-white rounded-2xl border border-slate-200 p-4">
-          <h3 className="text-xs font-extrabold uppercase text-navy-900 mb-2">3. Document Verification Status</h3>
+          <h3 className="text-xs font-extrabold uppercase text-navy-900 mb-2">{t('reports.seniorChart3')}</h3>
           <div className="h-52"><ResponsiveContainer width="100%" height="100%"><BarChart data={c.doc_verification_status}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="status" /><YAxis allowDecimals={false} /><Tooltip /><Bar dataKey="count">{c.doc_verification_status.map((d: any) => <Cell key={d.status} fill={d.color} />)}</Bar></BarChart></ResponsiveContainer></div>
         </div>
         <div className="bg-white rounded-2xl border border-slate-200 p-4">
-          <h3 className="text-xs font-extrabold uppercase text-navy-900 mb-2">4. Suspicious vs Normal Vehicles</h3>
+          <h3 className="text-xs font-extrabold uppercase text-navy-900 mb-2">{t('reports.seniorChart4')}</h3>
           <div className="h-52"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={c.suspicious_vs_normal} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={42} outerRadius={72} label>{c.suspicious_vs_normal.map((r: any) => <Cell key={r.name} fill={r.color} />)}</Pie><Legend /><Tooltip /></PieChart></ResponsiveContainer></div>
         </div>
         <div className="bg-white rounded-2xl border border-slate-200 p-4">
-          <h3 className="text-xs font-extrabold uppercase text-navy-900 mb-2">5. Daily Inspection Trends</h3>
+          <h3 className="text-xs font-extrabold uppercase text-navy-900 mb-2">{t('reports.seniorChart5')}</h3>
           <div className="h-52"><ResponsiveContainer width="100%" height="100%"><LineChart data={c.daily_trends}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="date" /><YAxis allowDecimals={false} /><Tooltip /><Line type="monotone" dataKey="count" stroke="#0284c7" strokeWidth={2.5} /></LineChart></ResponsiveContainer></div>
         </div>
         <div className="bg-white rounded-2xl border border-slate-200 p-4">
-          <h3 className="text-xs font-extrabold uppercase text-navy-900 mb-2">6. Incident Category Distribution</h3>
+          <h3 className="text-xs font-extrabold uppercase text-navy-900 mb-2">{t('reports.seniorChart6')}</h3>
           <div className="h-52"><ResponsiveContainer width="100%" height="100%"><BarChart data={c.incident_categories}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="category" tick={{ fontSize: 10 }} /><YAxis allowDecimals={false} /><Tooltip /><Bar dataKey="count" fill="#ea580c" radius={[5,5,0,0]} /></BarChart></ResponsiveContainer></div>
         </div>
         <div className="bg-white rounded-2xl border border-slate-200 p-4">
-          <h3 className="text-xs font-extrabold uppercase text-navy-900 mb-2">7. Check-Post Operational Status</h3>
+          <h3 className="text-xs font-extrabold uppercase text-navy-900 mb-2">{t('reports.seniorChart7')}</h3>
           <div className="h-52"><ResponsiveContainer width="100%" height="100%"><BarChart data={c.cp_operational_status}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="status" /><YAxis allowDecimals={false} /><Tooltip /><Bar dataKey="count">{c.cp_operational_status.map((d: any) => <Cell key={d.status} fill={d.color} />)}</Bar></BarChart></ResponsiveContainer></div>
         </div>
         <div className="bg-white rounded-2xl border border-slate-200 p-4">
-          <h3 className="text-xs font-extrabold uppercase text-navy-900 mb-2">8. Pending vs Completed Investigations</h3>
+          <h3 className="text-xs font-extrabold uppercase text-navy-900 mb-2">{t('reports.seniorChart8')}</h3>
           <div className="h-52"><ResponsiveContainer width="100%" height="100%"><BarChart data={c.pending_vs_completed}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="label" /><YAxis allowDecimals={false} /><Tooltip /><Bar dataKey="count" fill="#7c3aed" radius={[5,5,0,0]} /></BarChart></ResponsiveContainer></div>
         </div>
       </div>
@@ -124,6 +127,7 @@ const REPORT_TYPES = [
 ];
 
 export const SeniorReportsPage: React.FC = () => {
+  const { t } = useTranslation();
   const { checkPosts } = useTracking();
   const [cpFilter, setCpFilter] = useState('ALL');
   const [catFilter, setCatFilter] = useState('ALL');
@@ -150,7 +154,7 @@ export const SeniorReportsPage: React.FC = () => {
     setError('');
     try {
       const fn = await api.downloadSeniorReport(rt, fmt, cpFilter, catFilter);
-      setMsg(`Downloaded ${fn}`);
+      setMsg(t('reports.downloadedMsg', { name: fn }));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Download failed');
     } finally {
@@ -164,18 +168,20 @@ export const SeniorReportsPage: React.FC = () => {
         <div className="flex items-center gap-2.5">
           <Download className="w-5 h-5 text-blue-700" />
           <div>
-            <h2 className="text-base font-extrabold text-navy-900">Senior Officer Report Generator (PDF / Excel / CSV)</h2>
-            <p className="text-xs text-slate-500">Strictly restricted to District Senior Officer (RBAC enforced on backend APIs).</p>
+            <h2 className="text-base font-extrabold text-navy-900">{t('reports.seniorReportsTitle')}</h2>
+            <p className="text-xs text-slate-500">{t('reports.seniorReportsSub')}</p>
           </div>
         </div>
         <div className="flex gap-2 text-xs">
           <select value={cpFilter} onChange={(e) => setCpFilter(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold">
-            <option value="ALL">All Check Posts</option>
+            <option value="ALL">{t('common.allCheckPosts')}</option>
             {checkPosts.map((c) => <option key={c.id} value={c.id}>{c.id}</option>)}
           </select>
           <select value={catFilter} onChange={(e) => setCatFilter(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold">
-            <option value="ALL">All Categories</option>
-            <option>Car</option><option>Bike</option><option>Truck</option><option>Bus</option><option>Other</option>
+            <option value="ALL">{t('common.allCategories')}</option>
+            {['Car', 'Bike', 'Truck', 'Bus', 'Other'].map((cat) => (
+              <option key={cat} value={cat}>{tCategory(t, cat)}</option>
+            ))}
           </select>
         </div>
       </div>
@@ -192,7 +198,7 @@ export const SeniorReportsPage: React.FC = () => {
               key={rt}
               className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex items-center justify-between gap-3 relative"
             >
-              <div className="font-extrabold text-navy-900">{label}</div>
+              <div className="font-extrabold text-navy-900">{t(`reports.types.${rt}`, { defaultValue: label })}</div>
               <div className="relative flex-shrink-0">
                 <button
                   type="button"
@@ -205,7 +211,7 @@ export const SeniorReportsPage: React.FC = () => {
                   ) : (
                     <Download className="w-3.5 h-3.5" />
                   )}
-                  <span>{isBusy ? 'Generating...' : 'Download Report'}</span>
+                  <span>{isBusy ? t('reports.generating') : t('reports.downloadReport')}</span>
                   <ChevronDown className="w-3.5 h-3.5" />
                 </button>
                 {isOpen && (
@@ -215,21 +221,21 @@ export const SeniorReportsPage: React.FC = () => {
                       onClick={() => download(rt, 'pdf')}
                       className="w-full px-3 py-2 text-left hover:bg-red-50 text-slate-800 font-semibold flex items-center gap-2"
                     >
-                      <FileText className="w-3.5 h-3.5 text-red-600" /> PDF (.pdf)
+                      <FileText className="w-3.5 h-3.5 text-red-600" /> {t('reports.exportPdf')} (.pdf)
                     </button>
                     <button
                       type="button"
                       onClick={() => download(rt, 'excel')}
                       className="w-full px-3 py-2 text-left hover:bg-emerald-50 text-slate-800 font-semibold flex items-center gap-2"
                     >
-                      <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" /> Excel (.xlsx)
+                      <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" /> {t('reports.exportExcel')} (.xlsx)
                     </button>
                     <button
                       type="button"
                       onClick={() => download(rt, 'csv')}
                       className="w-full px-3 py-2 text-left hover:bg-blue-50 text-slate-800 font-semibold flex items-center gap-2"
                     >
-                      <Download className="w-3.5 h-3.5 text-blue-700" /> CSV (.csv)
+                      <Download className="w-3.5 h-3.5 text-blue-700" /> {t('reports.exportCsv')} (.csv)
                     </button>
                   </div>
                 )}

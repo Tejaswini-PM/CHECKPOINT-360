@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Bell,
   FastForward,
@@ -11,6 +12,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useTracking } from '../context/TrackingContext';
 import { formatTimeIST } from '../api/client';
+import { tCategory } from '../i18n/helpers';
 import { GisMap } from '../components/GisMap';
 import { VehicleDetailPanel } from '../components/VehicleDetailPanel';
 import { CheckPostDetailPanel } from '../components/CheckPostDetailPanel';
@@ -34,6 +36,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
   onSelectCheckPost,
   onViewHistory,
 }) => {
+  const { t } = useTranslation();
   const { isAdmin } = useAuth();
   const {
     vehicles,
@@ -135,7 +138,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                 simulation.running ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
               }`}
             />
-            <span>{simulation.running ? 'Live Simulation (10s interval)' : 'Simulation Paused'}</span>
+            <span>{simulation.running ? t('tracking.liveSim') : t('tracking.simPaused')}</span>
           </div>
 
           <button
@@ -147,16 +150,16 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
             }`}
           >
             {simulation.running ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            {simulation.running ? 'Pause' : 'Resume'}
+            {simulation.running ? t('tracking.pause') : t('tracking.resume')}
           </button>
 
           <button
             onClick={stepSimNow}
             className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold flex items-center gap-1"
-            title="Trigger one immediate 10s GPS update"
+            title={t('tracking.stepNowTitle')}
           >
             <SkipForward className="w-3.5 h-3.5" />
-            Step Now
+            {t('tracking.stepNow')}
           </button>
 
           <div className="flex items-center gap-1 bg-slate-100 rounded-lg p-0.5 text-[11px] font-bold">
@@ -180,17 +183,17 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
             onClick={resetSim}
             className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold flex items-center gap-1"
           >
-            <RotateCcw className="w-3.5 h-3.5" /> Reset Demo
+            <RotateCcw className="w-3.5 h-3.5" /> {t('tracking.resetDemo')}
           </button>
         </div>
 
         <div className="flex items-center gap-2.5 text-[11px]">
           <div className="hidden xl:flex items-center gap-3 font-semibold text-slate-600 pr-2 border-r border-slate-200">
-            <span>Fleet: <strong className="text-navy-900">{vehicles.length}</strong></span>
-            <span>Suspicious: <strong className="text-red-600">{suspiciousCount}</strong></span>
-            <span>Near CP: <strong className="text-amber-700">{nearCpCount}</strong></span>
+            <span>{t('tracking.fleet')} <strong className="text-navy-900">{vehicles.length}</strong></span>
+            <span>{t('tracking.suspicious')} <strong className="text-red-600">{suspiciousCount}</strong></span>
+            <span>{t('tracking.nearCp')} <strong className="text-amber-700">{nearCpCount}</strong></span>
             <span className="font-mono text-slate-500">
-              Tick #{simulation.tick_count} • {formatTimeIST(simulation.last_tick_at)}
+              {t('tracking.tick', { count: simulation.tick_count })} • {formatTimeIST(simulation.last_tick_at)}
             </span>
           </div>
 
@@ -203,7 +206,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
               className="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm"
             >
               <ShieldPlus className="w-3.5 h-3.5" />
-              Add Check Post
+              {t('tracking.addCheckPost')}
             </button>
           )}
         </div>
@@ -296,7 +299,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                   }`}
                 >
                   <Bell className="w-3.5 h-3.5" />
-                  Live Alerts ({alerts.filter((a) => a.status === 'ACTIVE').length})
+                  {t('tracking.liveAlertsTab', { count: alerts.filter((a) => a.status === 'ACTIVE').length })}
                 </button>
                 <button
                   onClick={() => setRightTab('fleet')}
@@ -306,7 +309,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                       : 'border-transparent text-slate-500'
                   }`}
                 >
-                  20 Vehicles
+                  {t('tracking.vehiclesTab', { count: vehicles.length })}
                 </button>
               </div>
               {rightTab === 'alerts' ? (
@@ -339,15 +342,15 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                         <div className="flex items-center justify-between gap-2">
                           <span className="flex items-center gap-1.5 font-extrabold text-navy-900">
                             <span className={`h-2 w-2 rounded-full ${dot}`} />
-                            {v.id} • {v.category}
+                            {v.id} • {tCategory(t, v.category)}
                           </span>
                           <span className="font-mono text-[11px] font-semibold text-slate-600">
-                            {v.speed_kmh.toFixed(0)} km/h
+                            {v.speed_kmh.toFixed(0)} {t('common.kmh')}
                           </span>
                         </div>
                         <div className="flex items-center justify-between text-[10px] text-slate-500 mt-0.5">
                           <span className="font-mono">{v.registration_number}</span>
-                          <span>{v.nearest_check_post_id} ({v.distance_to_cp_km.toFixed(1)} km)</span>
+                          <span>{v.nearest_check_post_id} ({v.distance_to_cp_km.toFixed(1)} {t('common.km')})</span>
                         </div>
                       </button>
                     );

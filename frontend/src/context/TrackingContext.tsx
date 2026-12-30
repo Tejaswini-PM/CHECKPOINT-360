@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import i18n from '../i18n/i18n';
 import { api, getWsUrl } from '../api/client';
 import type { AlertItem, CheckPost, RouteCorridor, SimulationStatus, Vehicle } from '../types';
 import { useAuth } from './AuthContext';
@@ -197,20 +198,20 @@ export const TrackingProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const startSim = useCallback(async () => {
     const res = await api.startSimulation();
     setSimulation(res);
-    pushToast({ severity: 'INFO', title: 'Simulation Resumed', message: res.message });
+    pushToast({ severity: 'INFO', title: i18n.t('tracking.simResumed'), message: res.message });
   }, [pushToast]);
 
   const pauseSim = useCallback(async () => {
     const res = await api.pauseSimulation();
     setSimulation(res);
-    pushToast({ severity: 'WARNING', title: 'Simulation Paused', message: res.message });
+    pushToast({ severity: 'WARNING', title: i18n.t('tracking.simPausedTitle'), message: res.message });
   }, [pushToast]);
 
   const resetSim = useCallback(async () => {
     const res = await api.resetSimulation();
     setSimulation(res);
     await refreshAll();
-    pushToast({ severity: 'INFO', title: 'Demo Reset Complete', message: res.message });
+    pushToast({ severity: 'INFO', title: i18n.t('tracking.demoResetComplete'), message: res.message });
   }, [refreshAll, pushToast]);
 
   const setSimSpeed = useCallback(async (multiplier: number) => {

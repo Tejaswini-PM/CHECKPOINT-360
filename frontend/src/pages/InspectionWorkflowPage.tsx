@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -9,8 +10,10 @@ import {
 } from 'lucide-react';
 import { api } from '../api/client';
 import { useTracking } from '../context/TrackingContext';
+import { tDocStatus, tDocType, tGoodsCategory, tInvoiceStatus } from '../i18n/helpers';
 
 export const DocumentVerificationPage: React.FC = () => {
+  const { t } = useTranslation();
   const { vehicles } = useTracking();
   const [vehicleId, setVehicleId] = useState('');
   const [inspectionId, setInspectionId] = useState('');
@@ -57,22 +60,22 @@ export const DocumentVerificationPage: React.FC = () => {
           <ClipboardCheck className="w-5 h-5 text-blue-700" />
           <div>
             <h2 className="text-base font-extrabold text-navy-900">
-              Document Consistency Panel (Automatic Cross-Check)
+              {t('inspection.docCompareTitle')}
             </h2>
             <p className="text-xs text-slate-500">
-              GREEN = Match • AMBER = Missing / Pending • RED = Registration Mismatch / Expired / Duplicate
+              {t('inspection.docCompareSub')}
             </p>
           </div>
         </div>
         <div className="flex flex-wrap gap-2 text-xs">
           <select value={vehicleId} onChange={(e) => setVehicleId(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold">
-            <option value="">All Scanned Docs</option>
+            <option value="">{t('inspection.allScannedDocs')}</option>
             {vehicles.map((v) => <option key={v.id} value={v.id}>{v.id} • {v.registration_number}</option>)}
           </select>
           <input value={inspectionId} onChange={(e) => setInspectionId(e.target.value.toUpperCase())} placeholder="INS-2026-..." className="rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono w-36" />
-          <button onClick={loadDocs} className="px-3 py-1.5 rounded-lg border border-slate-300 font-bold">Load</button>
+          <button onClick={loadDocs} className="px-3 py-1.5 rounded-lg border border-slate-300 font-bold">{t('common.load')}</button>
           <button onClick={runCompare} disabled={busy} className="px-4 py-1.5 rounded-lg bg-navy-900 hover:bg-blue-700 text-white font-bold">
-            {busy ? 'Comparing...' : 'Compare Documents'}
+            {busy ? t('inspection.comparing') : t('inspection.compareDocs')}
           </button>
         </div>
       </div>
@@ -96,7 +99,7 @@ export const DocumentVerificationPage: React.FC = () => {
               ) : (
                 <CheckCircle2 className="w-5 h-5 text-emerald-600" />
               )}
-              Overall Result: {result.overall_status}
+              {t('inspection.overallResult', { status: tDocStatus(t, result.overall_status) })}
             </span>
             <span className="text-[10px] italic text-slate-600">{result.verification_note}</span>
           </div>
@@ -132,11 +135,11 @@ export const DocumentVerificationPage: React.FC = () => {
 
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 text-xs">
         <h3 className="font-extrabold text-navy-900 uppercase tracking-wider mb-3">
-          Select Scanned Documents to Compare ({selectedIds.length} selected)
+          {t('inspection.selectDocsToCompare', { count: selectedIds.length })}
         </h3>
         {docs.length === 0 ? (
           <div className="text-slate-400 p-6 text-center">
-            No scanned documents found yet. Scan documents using the scanners in the left menu.
+            {t('inspection.noScannedDocs')}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -149,12 +152,12 @@ export const DocumentVerificationPage: React.FC = () => {
                   className="mt-1 rounded text-blue-600"
                 />
                 <div className="min-w-0">
-                  <div className="font-bold text-navy-900">{d.id} — {d.doc_type.replace('_', ' ')}</div>
+                  <div className="font-bold text-navy-900">{d.id} — {tDocType(t, d.doc_type)}</div>
                   <div className="text-[11px] text-slate-600">
-                    Reg: <strong className="font-mono">{d.effective_fields?.registration_number || '—'}</strong> • {d.status}
+                    Reg: <strong className="font-mono">{d.effective_fields?.registration_number || '—'}</strong> • {tDocStatus(t, d.status)}
                   </div>
                   <div className="text-[10px] text-slate-400">
-                    {d.verification_status.replace(/_/g, ' ')} • {d.confidence}%
+                    {tDocStatus(t, d.verification_status)} • {d.confidence}%
                   </div>
                 </div>
               </label>
@@ -167,6 +170,7 @@ export const DocumentVerificationPage: React.FC = () => {
 };
 
 export const JourneyInfoPage: React.FC = () => {
+  const { t } = useTranslation();
   const { vehicles } = useTracking();
   const [vehicleId, setVehicleId] = useState(vehicles[0]?.id || '');
   const [inspectionId, setInspectionId] = useState('');
@@ -190,7 +194,7 @@ export const JourneyInfoPage: React.FC = () => {
       supporting_explanation: explanation.trim(),
       additional_remarks: remarks.trim(),
     });
-    setMsg(`Journey purpose saved (ID #${res.journey.id}). You may now proceed to Cash & Goods Inspection and violation reporting.`);
+    setMsg(t('inspection.journeySavedMsg', { id: res.journey.id }));
   };
 
   return (
@@ -198,43 +202,44 @@ export const JourneyInfoPage: React.FC = () => {
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex items-center gap-2.5">
         <Navigation className="w-5 h-5 text-sky-600" />
         <div>
-          <h2 className="text-base font-extrabold text-navy-900">Step 9 — Journey Information (Mandatory Before Flagging)</h2>
-          <p className="text-xs text-slate-500">Officers must record the purpose of journey and destination before submitting a suspicious flag.</p>
+          <h2 className="text-base font-extrabold text-navy-900">{t('inspection.journeyTitle')}</h2>
+          <p className="text-xs text-slate-500">{t('inspection.journeySub')}</p>
         </div>
       </div>
       {msg && <div className="rounded-xl bg-emerald-50 border border-emerald-300 px-4 py-2.5 text-xs font-bold text-emerald-900">{msg}</div>}
       <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3 text-xs">
         <div className="grid grid-cols-2 gap-3">
           <select value={vehicleId} onChange={(e) => setVehicleId(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-semibold">
-            <option value="">Select Vehicle</option>
+            <option value="">{t('inspection.selectVehicle')}</option>
             {vehicles.map((v) => <option key={v.id} value={v.id}>{v.id} • {v.registration_number}</option>)}
           </select>
-          <input value={inspectionId} onChange={(e) => setInspectionId(e.target.value.toUpperCase())} placeholder="Inspection ID (optional)" className="rounded-lg border border-slate-300 px-2.5 py-2 font-mono" />
+          <input value={inspectionId} onChange={(e) => setInspectionId(e.target.value.toUpperCase())} placeholder="INS-2026-..." className="rounded-lg border border-slate-300 px-2.5 py-2 font-mono" />
         </div>
         <div>
-          <label className="font-bold text-slate-600 block mb-1">Purpose of Journey *</label>
-          <input required value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder="e.g., Commercial agricultural delivery, personal travel..." className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+          <label className="font-bold text-slate-600 block mb-1">{t('inspection.purposeOfJourney')}</label>
+          <input required value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder={t('inspection.purposePlaceholder')} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="font-bold text-slate-600 block mb-1">Starting Location</label>
+            <label className="font-bold text-slate-600 block mb-1">{t('vehicles.startingLocation')}</label>
             <input value={origin} onChange={(e) => setOrigin(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
           </div>
           <div>
-            <label className="font-bold text-slate-600 block mb-1">Declared Destination *</label>
+            <label className="font-bold text-slate-600 block mb-1">{t('inspection.declaredDestination')}</label>
             <input required value={destination} onChange={(e) => setDestination(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
           </div>
         </div>
-        <input value={goods} onChange={(e) => setGoods(e.target.value)} placeholder="Declared goods (if any)" className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-        <textarea rows={2} value={explanation} onChange={(e) => setExplanation(e.target.value)} placeholder="Supporting explanation" className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-        <textarea rows={2} value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder="Additional inspection remarks" className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-        <button type="submit" className="w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold">Save Journey Details</button>
+        <input value={goods} onChange={(e) => setGoods(e.target.value)} placeholder={t('inspection.declaredGoods')} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+        <textarea rows={2} value={explanation} onChange={(e) => setExplanation(e.target.value)} placeholder={t('inspection.supportingExplanation')} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+        <textarea rows={2} value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder={t('common.remarks')} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+        <button type="submit" className="w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold">{t('inspection.saveJourney')}</button>
       </form>
     </div>
   );
 };
 
 export const CashGoodsPage: React.FC = () => {
+  const { t } = useTranslation();
   const { vehicles, refreshAll } = useTracking();
   const [vehicleId, setVehicleId] = useState(vehicles[0]?.id || '');
   const [inspectionId, setInspectionId] = useState('');
@@ -275,9 +280,9 @@ export const CashGoodsPage: React.FC = () => {
         concern_reason: concernReason,
       });
       await refreshAll();
-      setMsg(`Cash & Goods inspection saved — Result: ${res.result}${raiseConcern ? ' (Vehicle frozen RED on GIS map)' : ''}`);
+      setMsg(t('inspection.cashGoodsSavedMsg', { result: res.result }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to save inspection');
+      setError(err instanceof Error ? err.message : t('common.error'));
     }
   };
 
@@ -286,9 +291,9 @@ export const CashGoodsPage: React.FC = () => {
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex items-center gap-2.5">
         <Wallet className="w-5 h-5 text-orange-600" />
         <div>
-          <h2 className="text-base font-extrabold text-navy-900">Step 10–14 — Cash &amp; Goods Inspection</h2>
+          <h2 className="text-base font-extrabold text-navy-900">{t('inspection.cashGoodsTitle')}</h2>
           <p className="text-xs text-slate-500">
-            Requires journey purpose before raising a suspicious flag. Status uses <strong>SUSPICIOUS — AWAITING SUPERVISORY VERIFICATION</strong> (never automatic guilt).
+            {t('inspection.cashGoodsSub')}
           </p>
         </div>
       </div>
@@ -297,59 +302,56 @@ export const CashGoodsPage: React.FC = () => {
       <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 text-xs">
         <div className="grid grid-cols-2 gap-3">
           <select value={vehicleId} onChange={(e) => setVehicleId(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-semibold">
-            <option value="">Select Vehicle</option>
+            <option value="">{t('inspection.selectVehicle')}</option>
             {vehicles.map((v) => <option key={v.id} value={v.id}>{v.id} • {v.registration_number}</option>)}
           </select>
-          <input value={inspectionId} onChange={(e) => setInspectionId(e.target.value.toUpperCase())} placeholder="Inspection ID (optional)" className="rounded-lg border border-slate-300 px-2.5 py-2 font-mono" />
+          <input value={inspectionId} onChange={(e) => setInspectionId(e.target.value.toUpperCase())} placeholder="INS-2026-..." className="rounded-lg border border-slate-300 px-2.5 py-2 font-mono" />
         </div>
         <div className="grid grid-cols-3 gap-3">
           <div>
-            <label className="font-bold text-slate-600 block mb-1">Cash Amount Observed</label>
+            <label className="font-bold text-slate-600 block mb-1">{t('inspection.cashObserved')}</label>
             <input type="number" min="0" value={cashAmount} onChange={(e) => setCashAmount(e.target.value)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-mono" />
           </div>
           <div>
-            <label className="font-bold text-slate-600 block mb-1">Currency</label>
+            <label className="font-bold text-slate-600 block mb-1">{t('inspection.currency')}</label>
             <select value={currency} onChange={(e) => setCurrency(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2">
               <option>INR</option><option>USD</option><option>Other</option>
             </select>
           </div>
           <div>
-            <label className="font-bold text-slate-600 block mb-1">Supporting Doc Status</label>
+            <label className="font-bold text-slate-600 block mb-1">{t('inspection.supportingDocStatus')}</label>
             <select value={cashDocStatus} onChange={(e) => setCashDocStatus(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-semibold">
-              <option value="VERIFIED">Supporting Docs Present</option>
-              <option value="MISSING">No Supporting Documentation</option>
-              <option value="PARTIAL">Partial / Pending Review</option>
-              <option value="NOT_APPLICABLE">Not Applicable</option>
+              <option value="VERIFIED">{tInvoiceStatus(t, 'VERIFIED')}</option>
+              <option value="MISSING">{tInvoiceStatus(t, 'MISSING')}</option>
+              <option value="PARTIAL">{tInvoiceStatus(t, 'PARTIAL')}</option>
+              <option value="NOT_APPLICABLE">{tInvoiceStatus(t, 'NOT_APPLICABLE')}</option>
             </select>
           </div>
         </div>
-        <input value={cashPurpose} onChange={(e) => setCashPurpose(e.target.value)} placeholder="Declared purpose of cash" className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+        <input value={cashPurpose} onChange={(e) => setCashPurpose(e.target.value)} placeholder={t('inspection.cashPurposePlaceholder')} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
         <div className="grid grid-cols-3 gap-3">
           <select value={goodsCat} onChange={(e) => setGoodsCat(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-semibold">
-            <option>Cash</option>
-            <option>Commercial goods</option>
-            <option>Agricultural products</option>
-            <option>Electronic items</option>
-            <option>Liquor or restricted goods</option>
-            <option>Other materials</option>
+            {['Cash', 'Commercial goods', 'Agricultural products', 'Electronic items', 'Liquor or restricted goods', 'Other materials'].map((gc) => (
+              <option key={gc} value={gc}>{tGoodsCategory(t, gc)}</option>
+            ))}
           </select>
-          <input value={qty} onChange={(e) => setQty(e.target.value)} placeholder="Quantity" className="rounded-lg border border-slate-300 px-2.5 py-2" />
-          <input type="number" min="0" value={declaredVal} onChange={(e) => setDeclaredVal(e.target.value)} placeholder="Declared value" className="rounded-lg border border-slate-300 px-2.5 py-2 font-mono" />
+          <input value={qty} onChange={(e) => setQty(e.target.value)} placeholder={t('inspection.qtyPlaceholder')} className="rounded-lg border border-slate-300 px-2.5 py-2" />
+          <input type="number" min="0" value={declaredVal} onChange={(e) => setDeclaredVal(e.target.value)} placeholder={t('inspection.declaredValue')} className="rounded-lg border border-slate-300 px-2.5 py-2 font-mono" />
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <input value={goodsDesc} onChange={(e) => setGoodsDesc(e.target.value)} placeholder="Goods description" className="rounded-lg border border-slate-300 px-2.5 py-2" />
-          <input value={invoiceRef} onChange={(e) => setInvoiceRef(e.target.value)} placeholder="Invoice / supporting doc ref" className="rounded-lg border border-slate-300 px-2.5 py-2 font-mono" />
+          <input value={goodsDesc} onChange={(e) => setGoodsDesc(e.target.value)} placeholder={t('common.description')} className="rounded-lg border border-slate-300 px-2.5 py-2" />
+          <input value={invoiceRef} onChange={(e) => setInvoiceRef(e.target.value)} placeholder={t('inspection.invoiceRefPlaceholder')} className="rounded-lg border border-slate-300 px-2.5 py-2 font-mono" />
         </div>
-        <textarea rows={2} value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder="Officer remarks" className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+        <textarea rows={2} value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder={t('common.remarks')} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
 
         <label className="flex items-center gap-2 p-3 rounded-xl bg-red-50 border border-red-200 font-bold text-red-900 cursor-pointer">
           <input type="checkbox" checked={raiseConcern} onChange={(e) => setRaiseConcern(e.target.checked)} className="rounded text-red-600" />
-          Raise SUSPICIOUS — AWAITING SUPERVISORY VERIFICATION flag &amp; freeze vehicle on GIS map
+          {t('inspection.raiseConcernLabel')}
         </label>
         {raiseConcern && (
-          <input required value={concernReason} onChange={(e) => setConcernReason(e.target.value)} placeholder="Exact reason for flagging (requires Journey Purpose submitted first)..." className="w-full rounded-lg border border-red-300 px-3 py-2" />
+          <input required value={concernReason} onChange={(e) => setConcernReason(e.target.value)} placeholder={t('vehicles.flagReasonPlaceholder')} className="w-full rounded-lg border border-red-300 px-3 py-2" />
         )}
-        <button type="submit" className="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold">Save Cash &amp; Goods Inspection</button>
+        <button type="submit" className="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold">{t('inspection.saveCashGoods')}</button>
       </form>
     </div>
   );

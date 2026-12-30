@@ -29,6 +29,7 @@ import {
   Users,
   Video,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import type { NavPage } from '../types';
 import { BrandLogo } from './BrandLogo';
@@ -44,43 +45,43 @@ interface SidebarProps {
 }
 
 type NavGroup = {
-  heading: string;
-  items: { id: NavPage; label: string; icon: React.FC<{ className?: string }> }[];
+  headingKey: string;
+  items: { id: NavPage; labelKey: string; icon: React.FC<{ className?: string }> }[];
 };
 
 const OFFICER_GROUPS: NavGroup[] = [
   {
-    heading: 'MAIN',
+    headingKey: 'nav.groups.main',
     items: [
-      { id: 'officer_dashboard', label: 'Officer Dashboard', icon: LayoutDashboard },
-      { id: 'tracking', label: 'Live GIS Map', icon: MapIcon },
-      { id: 'vehicles', label: 'Vehicle Search', icon: Search },
+      { id: 'officer_dashboard', labelKey: 'nav.officer_dashboard', icon: LayoutDashboard },
+      { id: 'tracking', labelKey: 'nav.tracking', icon: MapIcon },
+      { id: 'vehicles', labelKey: 'nav.vehicles', icon: Search },
     ],
   },
   {
-    heading: 'VERIFICATION & INSPECTION',
+    headingKey: 'nav.groups.verificationInspection',
     items: [
-      { id: 'unified_scanner', label: 'Vehicle Document Verification', icon: ScanLine },
-      { id: 'fo_add_vehicle', label: 'Register New Vehicle', icon: FilePlus2 },
-      { id: 'seizures', label: 'Temporary Seizure & Goods', icon: PackageSearch },
+      { id: 'unified_scanner', labelKey: 'nav.unified_scanner', icon: ScanLine },
+      { id: 'fo_add_vehicle', labelKey: 'nav.fo_add_vehicle', icon: FilePlus2 },
+      { id: 'seizures', labelKey: 'nav.seizures', icon: PackageSearch },
     ],
   },
   {
-    heading: 'EVIDENCE',
+    headingKey: 'nav.groups.evidence',
     items: [
-      { id: 'fo_evidence_upload', label: 'Photo / Video Capture', icon: Camera },
-      { id: 'audio_studio', label: 'Audio Recording & STT', icon: Mic },
-      { id: 'evidence_mgmt', label: 'Evidence Repository', icon: FolderOpen },
+      { id: 'fo_evidence_upload', labelKey: 'nav.fo_evidence_upload', icon: Camera },
+      { id: 'audio_studio', labelKey: 'nav.audio_studio', icon: Mic },
+      { id: 'evidence_mgmt', labelKey: 'nav.evidence_mgmt', icon: FolderOpen },
     ],
   },
   {
-    heading: 'MONITORING',
+    headingKey: 'nav.groups.monitoring',
     items: [
-      { id: 'suspicious', label: 'Suspicious Vehicles', icon: AlertTriangle },
-      { id: 'incidents', label: 'Incident Reporting', icon: ShieldAlert },
-      { id: 'history', label: 'Inspection History', icon: History },
-      { id: 'officer_activity', label: 'My Check Post Activity', icon: Video },
-      { id: 'notifications', label: 'Notifications', icon: Bell },
+      { id: 'suspicious', labelKey: 'nav.suspicious', icon: AlertTriangle },
+      { id: 'incidents', labelKey: 'nav.incidents', icon: ShieldAlert },
+      { id: 'history', labelKey: 'nav.history', icon: History },
+      { id: 'officer_activity', labelKey: 'nav.officer_activity', icon: Video },
+      { id: 'notifications', labelKey: 'nav.notifications', icon: Bell },
     ],
   },
 ];
@@ -88,52 +89,52 @@ const OFFICER_GROUPS: NavGroup[] = [
 // Audio Transcript Review deliberately REMOVED from Senior Officer portal!
 const SENIOR_GROUPS: NavGroup[] = [
   {
-    heading: 'MAIN',
+    headingKey: 'nav.groups.main',
     items: [
-      { id: 'dashboard', label: 'Senior Command Dashboard', icon: LayoutDashboard },
-      { id: 'tracking', label: 'District GIS Monitoring', icon: MapIcon },
-      { id: 'vehicles', label: 'Live Vehicle Registry', icon: Car },
+      { id: 'dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard },
+      { id: 'tracking', labelKey: 'nav.tracking_senior', icon: MapIcon },
+      { id: 'vehicles', labelKey: 'nav.vehicles_senior', icon: Car },
     ],
   },
   {
-    heading: 'ADMINISTRATION',
+    headingKey: 'nav.groups.administration',
     items: [
-      { id: 'checkposts', label: 'Check Post Management', icon: Shield },
-      { id: 'fo_add_checkpost', label: 'Add New Check Post', icon: ShieldPlus },
-      { id: 'officer_deployment', label: 'Officer Deployment', icon: Users },
-      { id: 'user_mgmt', label: 'User Management', icon: UserCog },
-      { id: 'admin_config', label: 'Verification & Config', icon: Settings },
+      { id: 'checkposts', labelKey: 'nav.checkposts', icon: Shield },
+      { id: 'fo_add_checkpost', labelKey: 'nav.fo_add_checkpost', icon: ShieldPlus },
+      { id: 'officer_deployment', labelKey: 'nav.officer_deployment', icon: Users },
+      { id: 'user_mgmt', labelKey: 'nav.user_mgmt', icon: UserCog },
+      { id: 'admin_config', labelKey: 'nav.admin_config', icon: Settings },
     ],
   },
   {
-    heading: 'MONITORING',
+    headingKey: 'nav.groups.monitoring',
     items: [
-      { id: 'fo_inspection', label: 'All Vehicle Inspections', icon: ClipboardCheck },
-      { id: 'suspicious', label: 'Suspicious Vehicles', icon: AlertTriangle },
-      { id: 'discrepancies', label: 'Pending Doc Verifications', icon: FileCheck },
-      { id: 'seizures', label: 'Temporary Seizure & Goods', icon: PackageSearch },
-      { id: 'incidents', label: 'Incident Management', icon: ShieldAlert },
-      { id: 'evidence_mgmt', label: 'Evidence Repository', icon: FolderOpen },
+      { id: 'fo_inspection', labelKey: 'nav.fo_inspection', icon: ClipboardCheck },
+      { id: 'suspicious', labelKey: 'nav.suspicious', icon: AlertTriangle },
+      { id: 'discrepancies', labelKey: 'nav.discrepancies', icon: FileCheck },
+      { id: 'seizures', labelKey: 'nav.seizures', icon: PackageSearch },
+      { id: 'incidents', labelKey: 'nav.incidents_senior', icon: ShieldAlert },
+      { id: 'evidence_mgmt', labelKey: 'nav.evidence_mgmt', icon: FolderOpen },
     ],
   },
   {
-    heading: 'ANALYTICS',
+    headingKey: 'nav.groups.analytics',
     items: [
-      { id: 'senior_analytics', label: 'District Analytics', icon: BarChart3 },
-      { id: 'reports', label: 'Check Post & Vehicle Charts', icon: BarChart3 },
+      { id: 'senior_analytics', labelKey: 'nav.senior_analytics', icon: BarChart3 },
+      { id: 'reports', labelKey: 'nav.reports', icon: BarChart3 },
     ],
   },
   {
-    heading: 'REPORTS',
+    headingKey: 'nav.groups.reports',
     items: [
-      { id: 'senior_reports', label: 'PDF / Excel / CSV Downloads', icon: Download },
+      { id: 'senior_reports', labelKey: 'nav.senior_reports', icon: Download },
     ],
   },
   {
-    heading: 'SECURITY',
+    headingKey: 'nav.groups.security',
     items: [
-      { id: 'audit_logs', label: 'Audit Logs & Access', icon: Lock },
-      { id: 'notifications', label: 'Notifications', icon: Bell },
+      { id: 'audit_logs', labelKey: 'nav.audit_logs', icon: Lock },
+      { id: 'notifications', labelKey: 'nav.notifications', icon: Bell },
     ],
   },
 ];
@@ -147,6 +148,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   collapsed,
   onToggleCollapse,
 }) => {
+  const { t } = useTranslation();
   const { isAdmin } = useAuth();
   const groups = isAdmin ? SENIOR_GROUPS : OFFICER_GROUPS;
 
@@ -160,14 +162,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <BrandLogo
           size={40}
           showText={!collapsed}
-          subtitle={isAdmin ? 'Senior Command Portal' : 'Check Post Officer Portal'}
-          authorityTag="Govt. of Karnataka • Shivamogga"
+          subtitle={isAdmin ? t('roles.seniorPortal') : t('roles.officerPortal')}
+          authorityTag={t('brand.govtShort')}
           variant="dark"
         />
         <button
           onClick={onToggleCollapse}
           className="hidden lg:flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-navy-800 transition"
-          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          title={collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
         >
           {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
         </button>
@@ -175,16 +177,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       <nav className="flex-1 overflow-y-auto py-2.5 px-2.5 space-y-3">
         {groups.map((grp) => (
-          <div key={grp.heading}>
+          <div key={grp.headingKey}>
             {!collapsed && (
               <div className="px-2.5 pb-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-sky-400/80">
-                {grp.heading}
+                {t(grp.headingKey)}
               </div>
             )}
             <div className="space-y-0.5">
               {grp.items.map((item) => {
                 const Icon = item.icon;
                 const active = activePage === item.id;
+                const label = t(item.labelKey);
                 const badge =
                   item.id === 'suspicious' && suspiciousCount > 0
                     ? { count: suspiciousCount, cls: 'bg-red-600 text-white' }
@@ -196,7 +199,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <button
                     key={item.id}
                     onClick={() => onNavigate(item.id)}
-                    title={collapsed ? item.label : undefined}
+                    title={collapsed ? label : undefined}
                     className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12px] font-medium transition relative ${
                       active
                         ? 'bg-blue-600 text-white shadow'
@@ -212,7 +215,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           : 'text-blue-300/80'
                       }`}
                     />
-                    {!collapsed && <span className="truncate flex-1 text-left">{item.label}</span>}
+                    {!collapsed && <span className="truncate flex-1 text-left">{label}</span>}
                     {!collapsed && badge && (
                       <span
                         className={`px-1.5 py-0.5 min-w-[18px] text-center rounded-full text-[9px] font-bold ${badge.cls}`}
@@ -232,9 +235,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {!collapsed && (
           <div className={`rounded-xl border px-3 py-1.5 text-[10px] leading-snug ${isAdmin ? 'bg-blue-950/60 border-blue-500/30 text-blue-200' : 'bg-teal-950/60 border-teal-500/30 text-teal-200'}`}>
             <div className="font-extrabold uppercase tracking-wider">
-              {isAdmin ? 'Senior Officer Mode' : 'Field Officer Mode'}
+              {isAdmin ? t('roles.seniorMode') : t('roles.fieldMode')}
             </div>
-            <div className="opacity-80">RBAC Enforced • Frozen Suspicious GIS</div>
+            <div className="opacity-80">{t('roles.rbacEnforced')}</div>
           </div>
         )}
         <button
@@ -242,7 +245,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[12px] font-medium text-red-300 hover:bg-red-500/15 hover:text-red-200 transition"
         >
           <LogOut className="w-[16px] h-[16px] flex-shrink-0" />
-          {!collapsed && <span>Logout</span>}
+          {!collapsed && <span>{t('nav.logout')}</span>}
         </button>
       </div>
     </aside>

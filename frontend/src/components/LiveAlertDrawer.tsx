@@ -1,6 +1,8 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Bell, Check, CheckCheck, Info, X } from 'lucide-react';
 import { api, formatTimeIST } from '../api/client';
+import { tSeverity } from '../i18n/helpers';
 import type { AlertItem } from '../types';
 
 interface LiveAlertDrawerProps {
@@ -43,6 +45,7 @@ export const LiveAlertDrawer: React.FC<LiveAlertDrawerProps> = ({
   onSelectVehicle,
   onRefresh,
 }) => {
+  const { t } = useTranslation();
   const handleAck = async (id: string, resolve = false) => {
     try {
       await api.acknowledgeAlert(id, resolve);
@@ -57,7 +60,7 @@ export const LiveAlertDrawer: React.FC<LiveAlertDrawerProps> = ({
       <div className="px-4 py-3 border-b border-slate-200 bg-navy-900 text-white flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Bell className="w-4 h-4 text-sky-400" />
-          <span className="font-extrabold text-sm">Live Alert Center</span>
+          <span className="font-extrabold text-sm">{t('alerts.drawerTitle')}</span>
           <span className="px-1.5 py-0.5 rounded-full bg-red-600 text-[10px] font-bold">
             {alerts.filter((a) => a.status === 'ACTIVE').length}
           </span>
@@ -71,7 +74,7 @@ export const LiveAlertDrawer: React.FC<LiveAlertDrawerProps> = ({
 
       <div className="flex-1 overflow-y-auto p-3 space-y-2">
         {alerts.length === 0 ? (
-          <div className="p-6 text-center text-xs text-slate-400">No alerts recorded.</div>
+          <div className="p-6 text-center text-xs text-slate-400">{t('alerts.noAlerts')}</div>
         ) : (
           alerts.map((a) => {
             const st = SEV_STYLES[a.severity] || SEV_STYLES.INFO;
@@ -84,7 +87,7 @@ export const LiveAlertDrawer: React.FC<LiveAlertDrawerProps> = ({
                     <span className="font-extrabold text-navy-900 truncate">{a.title}</span>
                   </div>
                   <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold flex-shrink-0 ${st.badge}`}>
-                    {a.severity}
+                    {tSeverity(t, a.severity)}
                   </span>
                 </div>
                 <p className="mt-1 text-[11px] text-slate-700 leading-relaxed">{a.reason}</p>
@@ -98,7 +101,7 @@ export const LiveAlertDrawer: React.FC<LiveAlertDrawerProps> = ({
                         onClick={() => onSelectVehicle(a.vehicle_id!)}
                         className="px-2 py-0.5 rounded bg-white border border-slate-300 hover:border-blue-400 text-[10px] font-bold text-blue-700"
                       >
-                        Review
+                        {t('alerts.review')}
                       </button>
                     )}
                     {a.status === 'ACTIVE' && (
@@ -106,11 +109,11 @@ export const LiveAlertDrawer: React.FC<LiveAlertDrawerProps> = ({
                         onClick={() => handleAck(a.id, false)}
                         className="px-2 py-0.5 rounded bg-navy-900 text-white text-[10px] font-bold flex items-center gap-0.5 hover:bg-navy-800"
                       >
-                        <Check className="w-2.5 h-2.5" /> Ack
+                        <Check className="w-2.5 h-2.5" /> {t('alerts.ackShort')}
                       </button>
                     )}
                     {a.status === 'ACKNOWLEDGED' && (
-                      <span className="text-[10px] font-bold text-slate-500">Ack&apos;d</span>
+                      <span className="text-[10px] font-bold text-slate-500">{t('alerts.ackd')}</span>
                     )}
                   </div>
                 </div>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CheckCircle2, Crosshair, MapPin, ShieldPlus } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -10,6 +11,7 @@ interface AddCheckPostPageProps {
 }
 
 export const AddCheckPostPage: React.FC<AddCheckPostPageProps> = ({ onCheckPostCreated }) => {
+  const { t } = useTranslation();
   const { isAdmin } = useAuth();
   const { vehicles, previousVehiclesRef, lastUpdateEpoch, routes, checkPosts, simulation, refreshAll } =
     useTracking();
@@ -87,17 +89,17 @@ export const AddCheckPostPage: React.FC<AddCheckPostPageProps> = ({ onCheckPostC
         <ShieldPlus className="w-5 h-5 text-teal-700" />
         <div>
           <h2 className="text-base font-extrabold text-navy-900">
-            Field Operations — Add New Check Post / Station
+            {t('checkposts.addPageTitle')}
           </h2>
           <p className="text-xs text-slate-500">
-            Auto-generates unique Check-Post ID (CP-{String(checkPosts.length + 1).padStart(2, '0')}), plots immediately on the GIS map, and updates proximity alerts across all vehicles.
+            {t('checkposts.addPageSub', { id: `CP-${String(checkPosts.length + 1).padStart(2, '0')}` })}
           </p>
         </div>
       </div>
 
       {!isAdmin && (
         <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900">
-          Administrator authorization required: sign in as <strong>admin</strong> (District Senior Officer) to add or deactivate check posts.
+          {t('checkposts.adminRequired')}
         </div>
       )}
 
@@ -105,13 +107,13 @@ export const AddCheckPostPage: React.FC<AddCheckPostPageProps> = ({ onCheckPostC
         <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 text-emerald-900 text-xs font-bold">
             <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-            Check Post <strong className="font-mono">{createdId}</strong> saved to database and added live to the Shivamogga GIS map!
+            {t('checkposts.cpCreatedMsg', { id: createdId })}
           </div>
           <button
             onClick={() => onCheckPostCreated(createdId)}
             className="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold flex items-center gap-1.5"
           >
-            <MapPin className="w-3.5 h-3.5" /> Inspect {createdId} on Map
+            <MapPin className="w-3.5 h-3.5" /> {t('checkposts.inspectOnMap', { id: createdId })}
           </button>
         </div>
       )}
@@ -126,42 +128,42 @@ export const AddCheckPostPage: React.FC<AddCheckPostPageProps> = ({ onCheckPostC
         <form onSubmit={handleSubmit} className="xl:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 text-xs">
           <section className="space-y-2.5">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-navy-900 border-b border-slate-200 pb-1">
-              1. Station Information
+              {t('checkposts.sec1StationInfo')}
             </h3>
             <div className="grid grid-cols-3 gap-2.5">
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Check-Post ID</label>
-                <input disabled value={`Auto (CP-${String(checkPosts.length + 1).padStart(2, '0')})`} className="w-full rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-2 font-mono text-slate-500" />
+                <label className="font-semibold text-slate-600 block mb-1">{t('checkposts.cpId')}</label>
+                <input disabled value={`CP-${String(checkPosts.length + 1).padStart(2, '0')}`} className="w-full rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-2 font-mono text-slate-500" />
               </div>
               <div className="col-span-2">
-                <label className="font-semibold text-slate-600 block mb-1">Check-Post Name *</label>
-                <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g., Umblebailu South Check Post" className="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
+                <label className="font-semibold text-slate-600 block mb-1">{t('checkposts.cpName')} *</label>
+                <input required value={name} onChange={(e) => setName(e.target.value)} placeholder={t('checkposts.cpNamePlaceholder')} className="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
               </div>
             </div>
             <div className="grid grid-cols-3 gap-2.5">
               <div className="col-span-1">
-                <label className="font-semibold text-slate-600 block mb-1">Police Station *</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('common.policeStation')} *</label>
                 <input required value={policeStation} onChange={(e) => setPoliceStation(e.target.value)} placeholder="Tunga Nagar PS" className="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">District</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('common.district')}</label>
                 <input value={district} onChange={(e) => setDistrict(e.target.value)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">State</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('common.state')}</label>
                 <input value={stateName} onChange={(e) => setStateName(e.target.value)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
               </div>
             </div>
             <div>
-              <label className="font-semibold text-slate-600 block mb-1">Complete Address *</label>
-              <input required value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Highway junction, landmark, taluk..." className="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
+              <label className="font-semibold text-slate-600 block mb-1">{t('checkposts.completeAddress')}</label>
+              <input required value={address} onChange={(e) => setAddress(e.target.value)} placeholder={t('checkposts.addressPlaceholder')} className="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
             </div>
           </section>
 
           <section className="space-y-2.5">
             <div className="flex items-center justify-between border-b border-slate-200 pb-1">
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-navy-900">
-                2. Geographical Information
+                {t('checkposts.sec2GeoInfo')}
               </h3>
               <button
                 type="button"
@@ -170,30 +172,30 @@ export const AddCheckPostPage: React.FC<AddCheckPostPageProps> = ({ onCheckPostC
                   pickMode ? 'bg-blue-700 text-white' : 'bg-blue-50 text-blue-700 border border-blue-200'
                 }`}
               >
-                <Crosshair className="w-3 h-3" /> {pickMode ? 'Click Map Active' : 'Enable Map Picker'}
+                <Crosshair className="w-3 h-3" /> {pickMode ? t('checkposts.clickMapActive') : t('checkposts.enableMapPicker')}
               </button>
             </div>
             <div className="grid grid-cols-3 gap-2.5">
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Latitude *</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('common.latitude')} *</label>
                 <input required type="number" step="any" value={lat} onChange={(e) => setLat(e.target.value)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-mono" />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Longitude *</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('common.longitude')} *</label>
                 <input required type="number" step="any" value={lon} onChange={(e) => setLon(e.target.value)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-mono" />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Radius (km)</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('common.radiusKm')}</label>
                 <input type="number" step="0.5" min="0.5" max="15" value={radiusKm} onChange={(e) => setRadiusKm(e.target.value)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-mono" />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Jurisdiction</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('common.jurisdiction')}</label>
                 <input value={jurisdiction} onChange={(e) => setJurisdiction(e.target.value)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Nearby Road / Corridor</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('checkposts.nearbyCorridor')}</label>
                 <input value={corridorLabel} onChange={(e) => setCorridorLabel(e.target.value)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
               </div>
             </div>
@@ -201,43 +203,43 @@ export const AddCheckPostPage: React.FC<AddCheckPostPageProps> = ({ onCheckPostC
 
           <section className="space-y-2.5">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-navy-900 border-b border-slate-200 pb-1">
-              3. Officer &amp; Operational Information
+              {t('checkposts.sec3OfficerInfo')}
             </h3>
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Assigned Officer Name *</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('checkposts.officerName')}</label>
                 <input required value={officerName} onChange={(e) => setOfficerName(e.target.value)} placeholder="e.g., SI Kiran Gowda" className="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Designation</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('common.designation')}</label>
                 <input value={officerDesig} onChange={(e) => setOfficerDesig(e.target.value)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Officer ID</label>
-                <input value={officerId} onChange={(e) => setOfficerId(e.target.value)} placeholder="e.g., KAR-SHM-208" className="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-mono" />
+                <label className="font-semibold text-slate-600 block mb-1">{t('checkposts.officerId')}</label>
+                <input value={officerId} onChange={(e) => setOfficerId(e.target.value)} placeholder="KAR-SHM-208" className="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-mono" />
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Contact Number *</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('checkposts.contactNumber')}</label>
                 <input required value={contact} onChange={(e) => setContact(e.target.value)} placeholder="+91-8182-..." className="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-mono" />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Operational Status</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('checkposts.operationalStatus')}</label>
                 <select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-semibold">
-                  <option value="ACTIVE">Active (Green)</option>
-                  <option value="INCIDENT">Incident Reported (Red)</option>
-                  <option value="INACTIVE">Inactive (Gray)</option>
+                  <option value="ACTIVE">{t('common.active')}</option>
+                  <option value="INCIDENT">{t('common.incident')}</option>
+                  <option value="INACTIVE">{t('common.inactive')}</option>
                 </select>
               </div>
               <div>
-                <label className="font-semibold text-slate-600 block mb-1">Deployment Date</label>
+                <label className="font-semibold text-slate-600 block mb-1">{t('checkposts.deploymentDate')}</label>
                 <input type="date" value={deployDate} onChange={(e) => setDeployDate(e.target.value)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
               </div>
             </div>
             <div>
-              <label className="font-semibold text-slate-600 block mb-1">Deployment Remarks</label>
-              <input value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder="Shift schedule, equipment notes..." className="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
+              <label className="font-semibold text-slate-600 block mb-1">{t('checkposts.deploymentRemarks')}</label>
+              <input value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder={t('checkposts.deploymentRemarksPlaceholder')} className="w-full rounded-lg border border-slate-300 px-2.5 py-2" />
             </div>
           </section>
 
@@ -246,13 +248,13 @@ export const AddCheckPostPage: React.FC<AddCheckPostPageProps> = ({ onCheckPostC
             disabled={busy || !isAdmin}
             className="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold transition disabled:opacity-50"
           >
-            {busy ? 'Saving Check Post...' : 'Save Check Post'}
+            {busy ? t('checkposts.savingCheckPost') : t('checkposts.saveCheckPost')}
           </button>
         </form>
 
         <div className="xl:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-3 flex flex-col">
           <div className="text-xs font-extrabold text-navy-900 mb-2 px-1">
-            Click anywhere on the GIS map to place the new station marker
+            {t('checkposts.clickMapHint')}
           </div>
           <div className="flex-1 min-h-[480px]">
             <GisMap

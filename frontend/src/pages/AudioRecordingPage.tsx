@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CheckCircle2, Mic, Save, Square, Trash2, Upload } from 'lucide-react';
 import { api, formatDateTimeIST } from '../api/client';
 import { useTracking } from '../context/TrackingContext';
@@ -8,6 +9,7 @@ interface AudioRecordingPageProps {
 }
 
 export const AudioRecordingPage: React.FC<AudioRecordingPageProps> = ({ reviewOnly = false }) => {
+  const { t } = useTranslation();
   const { vehicles, checkPosts } = useTracking();
   const [recordings, setRecordings] = useState<Record<string, any>[]>([]);
   const [vehicleId, setVehicleId] = useState('');
@@ -76,7 +78,7 @@ export const AudioRecordingPage: React.FC<AudioRecordingPageProps> = ({ reviewOn
     if (deleteTarget.kind === 'draft') {
       clearDraftRecording();
       setDeleteTarget(null);
-      setMsg('Audio recording deleted and transcript cleared. You can record a fresh statement.');
+      setMsg(t('audio.deletedDraftMsg'));
       return;
     }
     setDeleting(true);
@@ -87,7 +89,7 @@ export const AudioRecordingPage: React.FC<AudioRecordingPageProps> = ({ reviewOn
         setEditText('');
       }
       setDeleteTarget(null);
-      setMsg(`Audio recording ${deleteTarget.id} (${deleteTarget.fileName}) deleted permanently.`);
+      setMsg(t('audio.deletedSavedMsg', { id: deleteTarget.id, name: deleteTarget.fileName }));
       loadList();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete audio recording.');
@@ -172,7 +174,7 @@ export const AudioRecordingPage: React.FC<AudioRecordingPageProps> = ({ reviewOn
       if (checkPostId) fd.append('check_post_id', checkPostId);
 
       const res = await api.uploadAudio(fd);
-      setMsg(`Saved ${res.recording.id} with original audio & transcript preserved.`);
+      setMsg(t('audio.savedMsg', { id: res.recording.id }));
       setAudioBlob(null);
       setAudioUrl(null);
       setLiveTranscript('');
@@ -200,10 +202,10 @@ export const AudioRecordingPage: React.FC<AudioRecordingPageProps> = ({ reviewOn
         <Mic className="w-5 h-5 text-rose-600" />
         <div>
           <h2 className="text-base font-extrabold text-navy-900">
-            {reviewOnly ? 'Audio Transcript Review (Senior Officer)' : 'Audio Recording & Speech-to-Text (English / Kannada)'}
+            {reviewOnly ? t('audio.titleReview') : t('audio.title')}
           </h2>
           <p className="text-xs text-slate-500">
-            Preserves both the <strong>original audio recording</strong>, the <strong>machine-generated transcript</strong>, and any <strong>officer-corrected transcript</strong> with full audit trail.
+            {t('audio.sub')}
           </p>
         </div>
       </div>
@@ -223,12 +225,12 @@ export const AudioRecordingPage: React.FC<AudioRecordingPageProps> = ({ reviewOn
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 text-xs">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
             <select value={vehicleId} onChange={(e) => setVehicleId(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-2.5 py-2">
-              <option value="">Link Vehicle (Optional)</option>
+              <option value="">{t('incidents.vehicleOptional')}</option>
               {vehicles.map((v) => (
                 <option key={v.id} value={v.id}>{v.id} • {v.registration_number}</option>
               ))}
             </select>
-            <input value={inspectionId} onChange={(e) => setInspectionId(e.target.value.toUpperCase())} placeholder="Inspection ID (optional)" className="rounded-lg border border-slate-300 px-2.5 py-2 font-mono" />
+            <input value={inspectionId} onChange={(e) => setInspectionId(e.target.value.toUpperCase())} placeholder="INS-2026-..." className="rounded-lg border border-slate-300 px-2.5 py-2 font-mono" />
             <select value={checkPostId} onChange={(e) => setCheckPostId(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-2.5 py-2">
               {checkPosts.map((cp) => (
                 <option key={cp.id} value={cp.id}>{cp.id}</option>
@@ -236,7 +238,7 @@ export const AudioRecordingPage: React.FC<AudioRecordingPageProps> = ({ reviewOn
             </select>
             <select value={lang} onChange={(e) => setLang(e.target.value as 'en-IN' | 'kn-IN')} className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-bold">
               <option value="en-IN">English (en-IN)</option>
-              <option value="kn-IN">Kannada (kn-IN)</option>
+              <option value="kn-IN">ಕನ್ನಡ (kn-IN)</option>
             </select>
           </div>
 
@@ -249,10 +251,10 @@ export const AudioRecordingPage: React.FC<AudioRecordingPageProps> = ({ reviewOn
               }`}
             >
               {isRec ? <Square className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-              {isRec ? `Stop Recording (${durationSec}s)` : 'Record Audio Statement'}
+              {isRec ? t('audio.stopRecordingSec', { sec: durationSec }) : t('audio.recordStatement')}
             </button>
             <label className="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-blue-700 text-white font-bold flex items-center gap-2 cursor-pointer">
-              <Upload className="w-4 h-4" /> Upload Audio File
+              <Upload className="w-4 h-4" /> {t('audio.uploadAudio')}
               <input
                 ref={fileInputRef}
                 type="file"
@@ -282,20 +284,20 @@ export const AudioRecordingPage: React.FC<AudioRecordingPageProps> = ({ reviewOn
                 className="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold flex items-center justify-center gap-1.5 flex-shrink-0 shadow-sm transition"
               >
                 <Trash2 className="w-4 h-4" />
-                Delete Recording
+                {t('audio.deleteRecording')}
               </button>
             </div>
           )}
 
           <div>
             <label className="font-bold text-slate-600 block mb-1">
-              Converted Transcript (Editable before saving)
+              {t('audio.transcriptLabel')}
             </label>
             <textarea
               rows={3}
               value={liveTranscript}
               onChange={(e) => setLiveTranscript(e.target.value)}
-              placeholder="Speech-to-text transcript appears here automatically during recording, or type/correct manually..."
+              placeholder={t('audio.transcriptPlaceholder')}
               className="w-full rounded-xl border border-slate-300 px-3 py-2"
             />
           </div>
@@ -306,7 +308,7 @@ export const AudioRecordingPage: React.FC<AudioRecordingPageProps> = ({ reviewOn
             onClick={handleSaveRecording}
             className="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold flex items-center gap-2 disabled:opacity-50"
           >
-            <Save className="w-4 h-4" /> Save Recording &amp; Transcript
+            <Save className="w-4 h-4" /> {t('audio.saveRecording')}
           </button>
         </div>
       )}
@@ -315,7 +317,7 @@ export const AudioRecordingPage: React.FC<AudioRecordingPageProps> = ({ reviewOn
       <div className="space-y-3">
         {recordings.length === 0 ? (
           <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-400">
-            No audio recordings saved yet.
+            {t('audio.noRecordings')}
           </div>
         ) : (
           recordings.map((r) => (
@@ -338,21 +340,21 @@ export const AudioRecordingPage: React.FC<AudioRecordingPageProps> = ({ reviewOn
                     title={`Delete ${r.id}`}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
-                    Delete Recording
+                    {t('audio.deleteRecording')}
                   </button>
                 )}
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="rounded-xl bg-slate-50 border border-slate-200 p-3">
                   <div className="text-[10px] font-bold uppercase text-slate-500 mb-1">
-                    Original Machine-Generated Transcript
+                    {t('audio.originalTranscript')}
                   </div>
                   <p className="text-slate-700 whitespace-pre-wrap">{r.original_transcript || '—'}</p>
                 </div>
                 <div className="rounded-xl bg-emerald-50/60 border border-emerald-200 p-3 space-y-2">
                   <div className="flex justify-between items-center">
                     <span className="text-[10px] font-bold uppercase text-emerald-800">
-                      Officer-Corrected Transcript
+                      {t('audio.correctedTranscript')}
                     </span>
                     <button
                       onClick={() => {
@@ -361,7 +363,7 @@ export const AudioRecordingPage: React.FC<AudioRecordingPageProps> = ({ reviewOn
                       }}
                       className="text-[10px] font-bold text-blue-700 hover:underline"
                     >
-                      Edit
+                      {t('common.edit')}
                     </button>
                   </div>
                   {editingId === r.id ? (
@@ -373,9 +375,9 @@ export const AudioRecordingPage: React.FC<AudioRecordingPageProps> = ({ reviewOn
                         className="w-full rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5"
                       />
                       <div className="flex justify-end gap-2">
-                        <button onClick={() => setEditingId(null)} className="text-slate-500">Cancel</button>
+                        <button onClick={() => setEditingId(null)} className="text-slate-500">{t('common.cancel')}</button>
                         <button onClick={() => handleSaveEdit(r.id)} className="px-3 py-1 rounded bg-emerald-700 text-white font-bold">
-                          Save Edit
+                          {t('audio.saveEdit')}
                         </button>
                       </div>
                     </div>
@@ -385,7 +387,7 @@ export const AudioRecordingPage: React.FC<AudioRecordingPageProps> = ({ reviewOn
                     </p>
                   )}
                   {r.is_corrected && (
-                    <div className="text-[10px] text-emerald-700">Edited by {r.edited_by}</div>
+                    <div className="text-[10px] text-emerald-700">{t('audio.editedBy', { by: r.edited_by })}</div>
                   )}
                 </div>
               </div>
@@ -403,9 +405,9 @@ export const AudioRecordingPage: React.FC<AudioRecordingPageProps> = ({ reviewOn
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-extrabold text-navy-900">Delete Audio Recording</h3>
+                <h3 className="text-sm font-extrabold text-navy-900">{t('audio.deleteDialogTitle')}</h3>
                 <p className="text-xs text-slate-600 mt-1">
-                  Are you sure you want to delete this audio recording?
+                  {t('audio.deleteDialogConfirm')}
                 </p>
                 {deleteTarget.kind === 'saved' && (
                   <p className="text-[11px] font-mono text-red-700 mt-1.5 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1">
@@ -413,7 +415,7 @@ export const AudioRecordingPage: React.FC<AudioRecordingPageProps> = ({ reviewOn
                   </p>
                 )}
                 <p className="text-[11px] text-slate-500 mt-1.5">
-                  The audio preview and its associated speech-to-text transcript will be permanently removed. Other inspection records and documents remain unaffected.
+                  {t('audio.deleteDialogNote')}
                 </p>
               </div>
             </div>
@@ -424,7 +426,7 @@ export const AudioRecordingPage: React.FC<AudioRecordingPageProps> = ({ reviewOn
                 onClick={() => setDeleteTarget(null)}
                 className="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 type="button"
@@ -433,7 +435,7 @@ export const AudioRecordingPage: React.FC<AudioRecordingPageProps> = ({ reviewOn
                 className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-60 transition"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                {deleting ? 'Deleting...' : 'Delete'}
+                {deleting ? t('common.deleting') : t('common.delete')}
               </button>
             </div>
           </div>
