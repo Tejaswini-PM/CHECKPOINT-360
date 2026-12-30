@@ -10,7 +10,7 @@ import {
   Search,
   Upload,
 } from 'lucide-react';
-import { api, formatDateTimeIST } from '../api/client';
+import { api, formatDateTimeIST, resolveMediaUrl } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useTracking } from '../context/TrackingContext';
 import { LinkedCaseBadges } from '../components/LinkedCaseBadges';
@@ -298,7 +298,7 @@ export const VehicleInspectionPage: React.FC<VehicleInspectionPageProps> = ({
                     <div className="font-extrabold truncate">{t(`enums.docShort.${dt}`, { defaultValue: tDocType(t, dt) })}</div>
                     <div className="text-[9px] font-bold">{tDocStatus(t, st)}</div>
                     {d?.storage_url && (
-                      <a href={d.storage_url} target="_blank" rel="noreferrer" className="underline inline-flex items-center gap-0.5 mt-0.5 font-semibold">
+                      <a href={resolveMediaUrl(d.storage_url)} target="_blank" rel="noreferrer" className="underline inline-flex items-center gap-0.5 mt-0.5 font-semibold">
                         <FileText className="w-2.5 h-2.5" /> {t('common.preview')}
                       </a>
                     )}

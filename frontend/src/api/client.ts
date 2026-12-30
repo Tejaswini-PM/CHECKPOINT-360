@@ -18,6 +18,25 @@ import type {
 
 const TOKEN_KEY = 'cp360_token';
 
+/**
+ * Backend API origin configured via VITE_API_BASE_URL (e.g. https://checkpoint-360.onrender.com).
+ * Defaults to '' (same-origin), so local Vite proxy and single-container Docker continue working seamlessly.
+ */
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+
+export function apiUrl(path: string): string {
+  if (/^https?:\/\//i.test(path)) return path;
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return `${API_BASE_URL}${normalized}`;
+}
+
+export function resolveMediaUrl(url: string | null | undefined): string {
+  if (!url) return '';
+  if (/^(https?:|blob:|data:)/i.test(url)) return url;
+  const normalized = url.startsWith('/') ? url : `/${url}`;
+  return `${API_BASE_URL}${normalized}`;
+}
+
 export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
 }
@@ -48,7 +67,7 @@ async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T
     headers['Content-Type'] = 'application/json';
   }
 
-  const res = await fetch(path, { ...options, headers });
+  const res = await fetch(apiUrl(path), { ...options, headers });
   if (res.status === 401 && path !== '/api/auth/login') {
     clearStoredToken();
     window.dispatchEvent(new CustomEvent('cp360:unauthorized'));
@@ -60,7 +79,8 @@ async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T
       if (err?.detail) msg = typeof err.detail === 'string' ? err.detail : JSON.stringify(err.detail);
     } catch {
       if (res.status >= 500) {
-        msg = `Server error (${res.status}). Unable to reach the backend API on http://127.0.0.1:8000.`;
+        const target = API_BASE_URL || window.location.origin;
+        msg = `Server error (${res.status}). Unable to reach the backend API at ${target}.`;
       }
     }
     throw new Error(msg);
@@ -895,7 +915,7 @@ export const api = {
   },
   async downloadSeizureMemo(id: string) {
     const token = getStoredToken();
-    const res = await fetch(`/api/seizures/${encodeURIComponent(id)}/memo`, {
+    const res = await fetch(apiUrl(`/api/seizures/${encodeURIComponent(id)}/memo`), {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!res.ok) throw new Error(`Memo download failed (${res.status})`);
@@ -926,7 +946,7 @@ export const api = {
     if (checkPostId && checkPostId !== 'ALL') sp.set('check_post_id', checkPostId);
     if (category && category !== 'ALL') sp.set('category', category);
     const token = getStoredToken();
-    const res = await fetch(`/api/reports/export?${sp.toString()}`, {
+    const res = await fetch(apiUrl(`/api/reports/export?${sp.toString()}`), {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!res.ok) {
@@ -954,6 +974,14 @@ export const api = {
 };
 
 export function getWsUrl(token: string): string {
+  const customWs = (import.meta.env.VITE_WS_URL || '').trim().replace(/\/+$/, '');
+  if (customWs) {
+    return `${customWs}/ws/tracking?token=${encodeURIComponent(token)}`;
+  }
+  if (API_BASE_URL) {
+    const wsBase = API_BASE_URL.replace(/^http:\/\//i, 'ws://').replace(/^https:\/\//i, 'wss://');
+    return `${wsBase}/ws/tracking?token=${encodeURIComponent(token)}`;
+  }
   const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   return `${proto}//${window.location.host}/ws/tracking?token=${encodeURIComponent(token)}`;
 }

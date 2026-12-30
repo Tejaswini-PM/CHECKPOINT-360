@@ -30,7 +30,7 @@ RUN pip install --no-cache-dir --upgrade pip && \
 COPY backend/app ./app
 COPY --from=frontend-builder /app/frontend/dist /app/frontend/dist
 
-RUN mkdir -p /app/backend/uploads
+RUN mkdir -p /app/backend/uploads /app/data
 
 EXPOSE 8000
 

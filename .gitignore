@@ -1,10 +1,34 @@
-﻿.env
+﻿# Secrets & environment files
+.env
 .env.*
 !.env.example
+!frontend/.env.production
+*.pem
+*.key
+
+# Python
 .venv/
 venv/
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+
+# Node / Vite / Vercel
 node_modules/
 dist/
 build/
+.vercel/
+*.tsbuildinfo
+
+# Logs & OS junk
+*.log
+.DS_Store
+Thumbs.db
+
+# Local SQLite runtime sidecar files & backups
+*.db-shm
+*.db-wal
+backend/recovery_bak/
+backend/*_BACKUP.db
+backend/*_RECOVERED.db

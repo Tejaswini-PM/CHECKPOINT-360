@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from .auth import verify_ws_token
-from .config import CORS_ORIGINS, FRONTEND_DIST_DIR, UPLOADS_DIR
+from .config import CORS_ORIGINS, DEBUG, FRONTEND_DIST_DIR, UPLOADS_DIR
 from .database import Base, SessionLocal, engine
 from .migrations import run_safe_migrations
 from .models import Alert, Vehicle
@@ -76,6 +76,7 @@ app = FastAPI(
     title="CHECKPOINT 360 API",
     description="Digital Election Check Post & GIS Live Vehicle Tracking Command Center — Shivamogga District (Hackathon Demo)",
     version="1.2.0",
+    debug=DEBUG,
     lifespan=lifespan,
 )
 

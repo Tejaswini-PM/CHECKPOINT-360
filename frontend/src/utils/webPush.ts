@@ -5,7 +5,7 @@
  * - Subscribes / unsubscribes browser PushManager (works even when dashboard tab is closed)
  * - Syncs subscriptions securely with the FastAPI backend
  */
-import { getStoredToken } from '../api/client';
+import { apiUrl, getStoredToken } from '../api/client';
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -69,7 +69,7 @@ export async function subscribeToWebPush(checkPostId?: string): Promise<{
     return { ok: false, permission, message: 'Please log in before enabling push notifications.' };
   }
 
-  const keyRes = await fetch('/api/push/vapid-public-key', {
+  const keyRes = await fetch(apiUrl('/api/push/vapid-public-key'), {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!keyRes.ok) {
@@ -94,7 +94,7 @@ export async function subscribeToWebPush(checkPostId?: string): Promise<{
   }
 
   const jsonSub = sub.toJSON();
-  const saveRes = await fetch('/api/push/subscribe', {
+  const saveRes = await fetch(apiUrl('/api/push/subscribe'), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -129,7 +129,7 @@ export async function unsubscribeFromWebPush(): Promise<boolean> {
   await sub.unsubscribe();
   const token = getStoredToken();
   if (token) {
-    await fetch('/api/push/unsubscribe', {
+    await fetch(apiUrl('/api/push/unsubscribe'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

@@ -16,7 +16,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { api, formatDateTimeIST } from '../api/client';
+import { api, formatDateTimeIST, resolveMediaUrl } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { tCategory, tFlagRule, tRiskStatus } from '../i18n/helpers';
 import type { RiskFlag, TrackingEvent, Vehicle, VehicleDetailResponse } from '../types';
@@ -491,7 +491,7 @@ export const VehicleDetailPanel: React.FC<VehicleDetailPanelProps> = ({
                   <div className="text-[10px] text-slate-500 mt-1">{t('common.by')}: {rf.flagged_by}</div>
                   {rf.evidence_path && (
                     <a
-                      href={rf.evidence_path}
+                      href={resolveMediaUrl(rf.evidence_path)}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-block mt-1 text-blue-700 font-semibold underline"

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CheckCircle2, Mic, Save, Square, Trash2, Upload } from 'lucide-react';
-import { api, formatDateTimeIST } from '../api/client';
+import { api, formatDateTimeIST, resolveMediaUrl } from '../api/client';
 import { useTracking } from '../context/TrackingContext';
 
 interface AudioRecordingPageProps {
@@ -331,7 +331,7 @@ export const AudioRecordingPage: React.FC<AudioRecordingPageProps> = ({ reviewOn
                 </div>
               </div>
               <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
-                <audio src={r.storage_url} controls className="w-full flex-1" />
+                <audio src={resolveMediaUrl(r.storage_url)} controls className="w-full flex-1" />
                 {!reviewOnly && (
                   <button
                     type="button"

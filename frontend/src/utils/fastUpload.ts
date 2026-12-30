@@ -5,7 +5,7 @@
  * - Concurrent XHR upload with real 0-100% progress & automatic limited retries
  * - Single batched OCR status polling
  */
-import { getStoredToken } from '../api/client';
+import { apiUrl, getStoredToken } from '../api/client';
 
 export const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB limit
 const MAX_IMAGE_DIM = 1280; // Crisp enough for plate/reg OCR, 4x-8x smaller uploads
@@ -160,7 +160,7 @@ export function uploadDocumentWithProgress(
       const xhr = new XMLHttpRequest();
       const token = getStoredToken();
 
-      xhr.open('POST', '/api/documents/scan-fast', true);
+      xhr.open('POST', apiUrl('/api/documents/scan-fast'), true);
       if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
       xhr.timeout = 45000;
 
@@ -221,7 +221,7 @@ export async function pollBatchDocumentStatus(
 ): Promise<Record<string, any>[]> {
   if (documentIds.length === 0) return [];
   const token = getStoredToken();
-  const res = await fetch('/api/documents/status/batch', {
+  const res = await fetch(apiUrl('/api/documents/status/batch'), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

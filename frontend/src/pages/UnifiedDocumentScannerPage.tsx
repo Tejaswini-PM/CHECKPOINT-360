@@ -18,7 +18,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { api, formatBytes } from '../api/client';
+import { api, formatBytes, resolveMediaUrl } from '../api/client';
 import { tDocStatus, tDocType, tOcrState, tUploadState } from '../i18n/helpers';
 import {
   optimizeDocumentImage,
@@ -221,7 +221,7 @@ export const UnifiedDocumentScannerPage: React.FC<{
           const reg = d.effective_fields?.registration_number || '';
           if (reg) restoredRegs[dt] = reg;
           if (d.storage_url) {
-            restoredPreviews[dt] = d.storage_url;
+            restoredPreviews[dt] = resolveMediaUrl(d.storage_url);
             if ((d.mime_type || '').includes('pdf') || (d.file_name || '').toLowerCase().endsWith('.pdf')) {
               restoredPdf[dt] = true;
             }

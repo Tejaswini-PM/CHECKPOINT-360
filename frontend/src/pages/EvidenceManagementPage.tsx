@@ -15,7 +15,7 @@ import {
   Upload,
   Volume2,
 } from 'lucide-react';
-import { api, formatBytes, formatDateTimeIST } from '../api/client';
+import { api, formatBytes, formatDateTimeIST, resolveMediaUrl } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useTracking } from '../context/TrackingContext';
 import { tEvidenceCategory, tLocationSource, tMediaType } from '../i18n/helpers';
@@ -679,16 +679,16 @@ export const EvidenceManagementPage: React.FC<{ initialTab?: 'upload' | 'library
                   </div>
                   <div className="p-3 bg-slate-50 flex items-center justify-center min-h-[130px]">
                     {ev.media_type === 'image' && (
-                      <img src={ev.storage_url} alt={ev.file_name} className="max-h-40 rounded-lg object-contain" />
+                      <img src={resolveMediaUrl(ev.storage_url)} alt={ev.file_name} className="max-h-40 rounded-lg object-contain" />
                     )}
                     {ev.media_type === 'video' && (
-                      <video src={ev.storage_url} controls className="max-h-40 w-full rounded-lg" />
+                      <video src={resolveMediaUrl(ev.storage_url)} controls className="max-h-40 w-full rounded-lg" />
                     )}
                     {ev.media_type === 'audio' && (
-                      <audio src={ev.storage_url} controls className="w-full" />
+                      <audio src={resolveMediaUrl(ev.storage_url)} controls className="w-full" />
                     )}
                     {ev.media_type === 'document' && (
-                      <a href={ev.storage_url} target="_blank" rel="noreferrer" className="px-3 py-2 rounded-lg bg-blue-600 text-white font-bold text-xs">
+                      <a href={resolveMediaUrl(ev.storage_url)} target="_blank" rel="noreferrer" className="px-3 py-2 rounded-lg bg-blue-600 text-white font-bold text-xs">
                         {t('common.view')} {ev.file_name}
                       </a>
                     )}

@@ -12,7 +12,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { api } from '../api/client';
+import { api, resolveMediaUrl } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useTracking } from '../context/TrackingContext';
 import { GisMap } from '../components/GisMap';
@@ -1086,12 +1086,12 @@ export const AddVehiclePage: React.FC<AddVehiclePageProps> = ({
                     <div className="h-36 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden">
                       {d.storage_url ? (
                         isPdf ? (
-                          <a href={d.storage_url} target="_blank" rel="noreferrer" className="text-center text-blue-700 font-bold">
+                          <a href={resolveMediaUrl(d.storage_url)} target="_blank" rel="noreferrer" className="text-center text-blue-700 font-bold">
                             <FileText className="w-8 h-8 mx-auto mb-1" />
                             {t('common.openPdf')}
                           </a>
                         ) : (
-                          <img src={d.storage_url} alt={d.doc_type} className="max-h-36 object-contain" />
+                          <img src={resolveMediaUrl(d.storage_url)} alt={d.doc_type} className="max-h-36 object-contain" />
                         )
                       ) : (
                         <span className="text-slate-400">{t('vehicles.noFileStored')}</span>

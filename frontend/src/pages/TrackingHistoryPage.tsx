@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ClipboardCheck, FolderOpen, History, Search } from 'lucide-react';
-import { api, formatDateTimeIST } from '../api/client';
+import { api, formatDateTimeIST, resolveMediaUrl } from '../api/client';
 import { useTracking } from '../context/TrackingContext';
 import { tCategory, tDocStatus, tMediaType, tRiskStatus } from '../i18n/helpers';
 import { GisMap } from '../components/GisMap';
@@ -239,7 +239,7 @@ export const TrackingHistoryPage: React.FC<TrackingHistoryPageProps> = ({ initia
                 inspectionDetail.evidence.map((ev) => (
                   <a
                     key={ev.id}
-                    href={ev.storage_url}
+                    href={resolveMediaUrl(ev.storage_url)}
                     target="_blank"
                     rel="noreferrer"
                     className="block rounded-lg border border-slate-200 hover:border-blue-400 px-2.5 py-1.5"
@@ -356,7 +356,7 @@ export const TrackingHistoryPage: React.FC<TrackingHistoryPageProps> = ({ initia
             {evidenceItems.slice(0, 6).map((ev) => (
               <a
                 key={ev.id}
-                href={ev.storage_url}
+                href={resolveMediaUrl(ev.storage_url)}
                 target="_blank"
                 rel="noreferrer"
                 className="block rounded-lg border border-slate-200 hover:border-blue-400 p-2.5"

@@ -1,22 +1,32 @@
 services:
   - type: web
-    name: checkpoint-360
+    name: checkpoint-360-api
     runtime: docker
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
+      - key: DEBUG
+        value: "false"
       - key: JWT_SECRET
         generateValue: true
       - key: CHECKPOINT360_DATA_DIR
         value: /app/data
+      # Set this in the Render dashboard to your Vercel URL (comma-separated if multiple), e.g.:
+      # https://checkpoint-360.vercel.app
+      - key: CORS_ORIGINS
+        sync: false
+      # Optional: set DATABASE_URL to a PostgreSQL connection string for persistent production data
+      # - key: DATABASE_URL
+      #   sync: false
       - key: VAPID_PUBLIC_KEY
         sync: false
       - key: VAPID_PRIVATE_KEY
         sync: false
       - key: VAPID_SUBJECT
         value: mailto:admin@checkpoint360.example.com
-    # Optional: on a paid plan, attach a persistent disk so SQLite DB & uploads survive redeploys:
+    # Paid Render plans only: uncomment to persist SQLite DB & uploaded evidence across redeploys.
+    # Free tier uses an ephemeral filesystem (demo data auto-reseeds on restart).
     # disk:
     #   name: checkpoint360-data
     #   mountPath: /app/data
