@@ -1,0 +1,370 @@
+@import "leaflet/dist/leaflet.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+}
+
+/* Custom Leaflet container & controls polish */
+.leaflet-container {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: #e8eef5;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(10, 22, 40, 0.22);
+}
+
+/* Vehicle custom DivIcon styles */
+.cp360-vehicle-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+.cp360-vehicle-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.cp360-vehicle-wrap:hover {
+  z-index: 900 !important;
+  transform: translate(-50%, -50%) scale(1.14);
+}
+
+.cp360-vehicle-badge {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(10, 22, 40, 0.35);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cp360-vehicle-selected {
+  z-index: 1200 !important;
+  transform: translate(-50%, -50%) scale(1.22);
+}
+
+.cp360-vehicle-selected .cp360-vehicle-badge {
+  border: 2.5px solid #fef08a;
+  box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.55), 0 0 20px rgba(34, 211, 238, 0.8), 0 8px 20px rgba(10, 22, 40, 0.55);
+}
+
+.cp360-vehicle-selected .cp360-reg-label {
+  font-size: 10px;
+  padding: 2px 7px;
+  font-weight: 800;
+  border-width: 1.5px;
+  box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.45), 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+.cp360-heading-arrow {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 8px solid currentColor;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+.cp360-reg-label {
+  margin-top: 2px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: #ffffff;
+  background: rgba(10, 22, 40, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+
+.cp360-reg-label-red {
+  background: #b91c1c;
+  border-color: #fecaca;
+}
+
+.cp360-reg-label-amber {
+  background: #b45309;
+  border-color: #fde68a;
+}
+
+.cp360-reg-label-blue {
+  background: #0e7490;
+  border-color: #fde047;
+  color: #ffffff;
+}
+
+.cp360-reg-label-selected {
+  border-color: #fde047;
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.7), 0 3px 10px rgba(0, 0, 0, 0.4);
+}
+
+.cp360-warn-dot {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1.5px solid #dc2626;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 900;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+/* Red pulsing halo for suspicious vehicles */
+@keyframes cp360PulseRed {
+  0% {
+    transform: translate(-50%, -50%) scale(0.85);
+    opacity: 0.9;
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(1.9);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.9);
+    opacity: 0;
+  }
+}
+
+.cp360-pulse-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background: rgba(220, 38, 38, 0.42);
+  border: 2px solid #ef4444;
+  animation: cp360PulseRed 1.8s ease-out infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Cyan/Yellow pulsing halo for SELECTED markers (distinct from red suspicious alert) */
+@keyframes cp360PulseSelect {
+  0% {
+    transform: translate(-50%, -50%) scale(0.9);
+    opacity: 0.95;
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(2.05);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.05);
+    opacity: 0;
+  }
+}
+
+.cp360-selected-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  background: rgba(6, 182, 212, 0.3);
+  border: 2.5px solid #22d3ee;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.65);
+  animation: cp360PulseSelect 1.5s ease-out infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.cp360-selected-ring-outer {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 2px dashed #fde047;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: -1;
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.55);
+}
+
+/* Check Post Marker */
+.cp360-cp-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+.cp360-cp-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.cp360-cp-wrap:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.cp360-cp-selected {
+  z-index: 1200 !important;
+  transform: translate(-50%, -50%) scale(1.22);
+}
+
+.cp360-cp-selected:hover {
+  transform: translate(-50%, -50%) scale(1.26);
+}
+
+.cp360-cp-shield {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 2.5px solid #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(10, 22, 40, 0.45);
+  transform: rotate(0deg);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.cp360-cp-selected .cp360-cp-shield {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #fde047;
+  box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.6), 0 0 22px rgba(34, 211, 238, 0.9), 0 8px 20px rgba(10, 22, 40, 0.55);
+}
+
+.cp360-cp-label {
+  margin-top: 2px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: #0a1628;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  white-space: nowrap;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.cp360-cp-selected-label {
+  margin-top: 4px;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: #083344;
+  color: #fef08a;
+  border: 1.5px solid #22d3ee;
+  box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.35), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+/* Info popup styling for selected vehicle/check post */
+.cp360-info-popup .leaflet-popup-content-wrapper {
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid #22d3ee;
+  box-shadow: 0 12px 32px rgba(8, 28, 52, 0.34);
+}
+.cp360-info-popup .leaflet-popup-content {
+  margin: 0;
+  min-width: 240px;
+  max-width: 290px;
+}
+.cp360-info-popup .leaflet-popup-close-button {
+  color: #e2e8f0 !important;
+  top: 7px !important;
+  right: 8px !important;
+  font-size: 16px !important;
+}
+.cp360-info-popup .leaflet-popup-close-button:hover {
+  color: #fef08a !important;
+}
+
+/* Town reference labels on map */
+.cp360-town-label {
+  background: transparent !important;
+  border: none !important;
+}
+
+.cp360-town-pill {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(15, 32, 56, 0.22);
+  color: #0f2038;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+  pointer-events: none;
+}
+
+.cp360-town-hub {
+  background: rgba(10, 22, 40, 0.92);
+  color: #f8fafc;
+  border-color: #60a5fa;
+  font-size: 11px;
+  padding: 2px 8px;
+}
+
+/* Subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.55);
+}
+
+/* Subtle dot-grid background for command panels */
+.command-grid-bg {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.15) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
