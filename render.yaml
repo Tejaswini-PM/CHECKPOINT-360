@@ -2,6 +2,7 @@ services:
   - type: web
     name: checkpoint-360-api
     runtime: docker
+    plan: free
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     autoDeploy: true
